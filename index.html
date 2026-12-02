@@ -981,6 +981,25 @@
                 transition: none;
             }
         }
+
+        /* Grid card reveal (Webflow "Blueprint" style): cards rise from below and scale
+           up into place as they scroll in, staggered. */
+        .grid-rise {
+            opacity: 0;
+            transform: translate3d(0, 64px, 0) scale(0.92);
+            transition:
+                opacity .8s cubic-bezier(0.16, 1, 0.3, 1),
+                transform .8s cubic-bezier(0.16, 1, 0.3, 1);
+            transition-delay: var(--reveal-delay, 0ms);
+            will-change: opacity, transform;
+        }
+        .grid-rise.in-view {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .grid-rise { opacity: 1; transform: none; transition: none; }
+        }
     </style>
 </head>
 <body>
@@ -1561,41 +1580,46 @@
         renderCardGrid('projects-grid', dataProjects, { withTags: true, collapseAfter: 6 });
         renderCardGrid('activities-grid', dataVoluntary, { withTags: false, collapseAfter: 3 });
 
-        // Assigned by initScrollReveal; registers newly shown cards as reversible reveals.
-        let registerReveal = () => {};
-
+        // "Show more": reveal the hidden cards with the same grid-rise animation
         function wireShowMore(buttonId, gridId) {
-            document.getElementById(buttonId).addEventListener('click', (e) => {
-                const hiddenItems = Array.from(document.querySelectorAll(`#${gridId} .hidden-item`));
-                hiddenItems.forEach(el => el.classList.remove('hidden-item'));
-                e.target.remove();
-                // Fold the newly shown cards into the reversible reveal (fade in now, and
-                // fade back out / in again on scroll like the rest of the grid)
-                registerReveal(hiddenItems);
+            const btn = document.getElementById(buttonId);
+            if (!btn) return;
+            btn.addEventListener('click', () => {
+                const items = Array.from(document.querySelectorAll(`#${gridId} .hidden-item`));
+                items.forEach((el, i) => {
+                    el.classList.remove('hidden-item');
+                    el.classList.add('grid-rise');
+                    el.style.setProperty('--reveal-delay', `${(i % 3) * 90}ms`);
+                });
+                btn.remove();
+                // Flush the hidden (offset/transparent) state so they rise in instead of popping
+                void document.body.offsetWidth;
+                requestAnimationFrame(() => requestAnimationFrame(() => {
+                    items.forEach(el => el.classList.add('in-view'));
+                }));
             });
         }
-
+        wireShowMore('library-show-more', 'library-grid');
         wireShowMore('projects-show-more', 'projects-grid');
         wireShowMore('activities-show-more', 'activities-grid');
-        wireShowMore('library-show-more', 'library-grid');
 
         // Scroll-triggered focus-pull reveal
         (function initScrollReveal() {
             const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             if (reduceMotion || !('IntersectionObserver' in window)) return;
 
-            // Group selector -> whether its direct cards should stagger. Reveal is one-time.
+            // Group selector -> stagger, and an optional reveal class (default 'reveal';
+            // card grids use the 'grid-rise' Webflow-style rise+scale). Reveal is one-time.
             const groups = [
                 { sel: '.section-head', stagger: false },
                 { sel: '.section-sub', stagger: false },
-                { sel: '#work .work-card', stagger: true },
+                { sel: '#work .work-card', stagger: true, cls: 'grid-rise' },
                 { sel: '.stats-bar .stat-item', stagger: true },
                 { sel: '.exp-group', stagger: true },
                 { sel: '.edu-card', stagger: false },
-                { sel: '#library-grid .work-card:not(.hidden-item)', stagger: true },
-                { sel: '#projects-grid .work-card:not(.hidden-item)', stagger: true },
-                { sel: '#activities-grid .work-card:not(.hidden-item)', stagger: true },
-                { sel: '.show-more-wrap', stagger: false },
+                { sel: '#library-grid .work-card:not(.hidden-item)', stagger: true, cls: 'grid-rise' },
+                { sel: '#projects-grid .work-card:not(.hidden-item)', stagger: true, cls: 'grid-rise' },
+                { sel: '#activities-grid .work-card:not(.hidden-item)', stagger: true, cls: 'grid-rise' },
             ];
 
             // One-time reveal: fade in once when the element enters, then stop observing
@@ -1608,26 +1632,19 @@
                 });
             }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
 
-            groups.forEach(({ sel, stagger }) => {
+            groups.forEach(({ sel, stagger, cls }) => {
                 const els = Array.from(document.querySelectorAll(sel));
                 els.forEach((el, i) => {
-                    el.classList.add('reveal');
-                    if (stagger) el.style.setProperty('--reveal-delay', `${Math.min(i, 6) * 90}ms`);
+                    el.classList.add(cls || 'reveal');
+                    // Grid cards cascade per row (reset every 3) so later rows don't lag;
+                    // other groups use a simple capped stagger.
+                    if (stagger) {
+                        const step = cls === 'grid-rise' ? (i % 3) : Math.min(i, 6);
+                        el.style.setProperty('--reveal-delay', `${step * 90}ms`);
+                    }
                     observer.observe(el);
                 });
             });
-
-            // Register load-more cards into the same reversible reveal
-            registerReveal = (els) => {
-                els.forEach((el, i) => {
-                    el.classList.add('reveal');
-                    el.style.setProperty('--reveal-delay', `${Math.min(i, 6) * 90}ms`);
-                });
-                // Flush the hidden state so cards already on-screen transition instead of
-                // popping when the observer adds in-view this frame.
-                void document.body.offsetWidth;
-                els.forEach(el => observer.observe(el));
-            };
         })();
 
         // Hero: spread left/right following scroll position. The text column drifts left,
