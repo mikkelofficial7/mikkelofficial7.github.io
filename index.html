@@ -1603,6 +1603,42 @@
             });
         })();
 
+        // Hero: spread left/right following scroll position. The text column drifts left,
+        // the device + cards drift right as the hero scrolls away, and it all returns
+        // (reverse) as you scroll back up — driven directly by scroll position.
+        (function initHeroSpread() {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            const hero = document.querySelector('.hero');
+            if (!hero) return;
+
+            // element -> horizontal distance (px) at full spread; sign sets the direction
+            const targets = [];
+            const leftCol = document.querySelector('.hero-grid > div:first-child');
+            const phone = document.querySelector('.hero-visual .mock-phone');
+            const stackItems = Array.from(document.querySelectorAll('.hero-visual .visual-stack > *'));
+            if (leftCol) targets.push({ el: leftCol, dx: -300 });
+            if (phone) targets.push({ el: phone, dx: 200 });
+            stackItems.forEach((el, i) => targets.push({ el, dx: 240 + i * 70 }));
+            if (!targets.length) return;
+            targets.forEach(t => { t.el.style.willChange = 'transform, opacity'; });
+
+            let ticking = false;
+            function update() {
+                ticking = false;
+                const rect = hero.getBoundingClientRect();
+                // 0 at rest (hero fully in view at top), 1 when scrolled a full hero-height away
+                const p = Math.min(Math.max(-rect.top / rect.height, 0), 1);
+                targets.forEach(({ el, dx }) => {
+                    el.style.transform = `translate3d(${(dx * p).toFixed(2)}px, 0, 0)`;
+                    el.style.opacity = (1 - p * 0.85).toFixed(3);
+                });
+            }
+            function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+            window.addEventListener('scroll', onScroll, { passive: true });
+            window.addEventListener('resize', onScroll);
+            update();
+        })();
+
         const imageModal = document.getElementById('image-modal');
         const imageModalImg = document.getElementById('image-modal-img');
 
