@@ -755,6 +755,7 @@
             z-index: 1;
             max-width: 90vw;
             max-height: 85vh;
+            perspective: 1400px;
         }
         .image-modal-content img {
             display: block;
@@ -766,11 +767,41 @@
             transform: translateY(48px) scale(0.92);
             opacity: 0;
             transition: transform .4s cubic-bezier(.22,1,.36,1), opacity .35s ease;
+            transform-style: preserve-3d;
+            backface-visibility: visible;
+            cursor: grab;
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-user-drag: none;
         }
         .image-modal.active .image-modal-content img {
             transform: translateY(0) scale(1);
             opacity: 1;
         }
+        /* While auto-spinning or dragging: drop the transform easing so motion stays smooth / tracks 1:1 */
+        .image-modal-content img.spinning,
+        .image-modal-content img.rotating {
+            transition: opacity .35s ease;
+        }
+        .image-modal-content img.rotating { cursor: grabbing; }
+        .image-modal-hint {
+            position: absolute;
+            left: 50%;
+            bottom: -34px;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            font-size: 12px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.85);
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity .3s ease;
+        }
+        .image-modal.active .image-modal-hint { opacity: 1; }
         .image-modal-close {
             position: absolute;
             top: -16px;
@@ -911,6 +942,32 @@
         .card-reveal.card-visible {
             opacity: 1;
             transform: translateY(0);
+        }
+
+        /* Scroll-triggered focus-pull reveal (futuristic rack-focus) */
+        .reveal {
+            opacity: 0;
+            transform: translateY(26px) scale(0.985);
+            filter: blur(10px);
+            transition:
+                opacity .7s cubic-bezier(.22,1,.36,1),
+                transform .7s cubic-bezier(.22,1,.36,1),
+                filter .7s cubic-bezier(.22,1,.36,1);
+            transition-delay: var(--reveal-delay, 0ms);
+            will-change: opacity, transform, filter;
+        }
+        .reveal.in-view {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            filter: blur(0);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .reveal {
+                opacity: 1;
+                transform: none;
+                filter: none;
+                transition: none;
+            }
         }
     </style>
 </head>
@@ -1257,6 +1314,7 @@
         <div class="image-modal-content">
             <button class="image-modal-close" id="image-modal-close" aria-label="Close">&times;</button>
             <img id="image-modal-img" src="" alt="">
+            <div class="image-modal-hint"><i class="fa-solid fa-arrows-rotate"></i> Drag to rotate &middot; double-click to reset</div>
         </div>
     </div>
 
@@ -1507,20 +1565,138 @@
         wireShowMore('activities-show-more', 'activities-grid');
         wireShowMore('library-show-more', 'library-grid');
 
+        // Scroll-triggered focus-pull reveal
+        (function initScrollReveal() {
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduceMotion || !('IntersectionObserver' in window)) return;
+
+            // Group selector -> whether its direct cards should stagger
+            const groups = [
+                { sel: '.section-head', stagger: false },
+                { sel: '.section-sub', stagger: false },
+                { sel: '#work .work-card', stagger: true },
+                { sel: '.stats-bar .stat-item', stagger: true },
+                { sel: '.exp-group', stagger: true },
+                { sel: '.edu-card', stagger: false },
+                { sel: '#library-grid .work-card:not(.hidden-item)', stagger: true },
+                { sel: '#projects-grid .work-card:not(.hidden-item)', stagger: true },
+                { sel: '#activities-grid .work-card:not(.hidden-item)', stagger: true },
+                { sel: '.show-more-wrap', stagger: false },
+            ];
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('in-view');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+
+            groups.forEach(({ sel, stagger }) => {
+                const els = Array.from(document.querySelectorAll(sel));
+                els.forEach((el, i) => {
+                    el.classList.add('reveal');
+                    if (stagger) el.style.setProperty('--reveal-delay', `${Math.min(i, 6) * 90}ms`);
+                    observer.observe(el);
+                });
+            });
+        })();
+
         const imageModal = document.getElementById('image-modal');
         const imageModalImg = document.getElementById('image-modal-img');
+
+        let rotX = 0, rotY = 0;
+        let dragging = false, startX = 0, startY = 0, baseX = 0, baseY = 0;
+        const ROTATE_SPEED = 0.6; // degrees per pixel dragged
+        const AUTO_SPIN_SPEED = 24; // degrees per second for the idle horizontal flip
+        const AUTO_SPIN_RANGE = 20; // flips back and forth between -20 and +20 degrees
+        const reduceMotionImg = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let spinRaf = null, lastSpinTs = 0, spinDir = 1;
+
+        function applyRotation() {
+            imageModalImg.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg) scale(1)`;
+        }
+
+        function spinStep(ts) {
+            if (!imageModal.classList.contains('active')) { spinRaf = null; return; }
+            if (lastSpinTs && !dragging) {
+                rotY += AUTO_SPIN_SPEED * (ts - lastSpinTs) / 1000 * spinDir;
+                // Reverse direction past the edges so it rocks back and forth (and eases
+                // back into range smoothly if a drag left it outside -20..20)
+                if (rotY > AUTO_SPIN_RANGE) spinDir = -1;
+                else if (rotY < -AUTO_SPIN_RANGE) spinDir = 1;
+                applyRotation();
+            }
+            lastSpinTs = ts;
+            spinRaf = requestAnimationFrame(spinStep);
+        }
+
+        function startAutoSpin() {
+            if (reduceMotionImg || spinRaf || !imageModal.classList.contains('active')) return;
+            imageModalImg.classList.add('spinning');
+            lastSpinTs = 0;
+            spinRaf = requestAnimationFrame(spinStep);
+        }
+
+        function stopAutoSpin() {
+            if (spinRaf) { cancelAnimationFrame(spinRaf); spinRaf = null; }
+            imageModalImg.classList.remove('spinning');
+        }
 
         function openImageModal(src, alt) {
             imageModalImg.src = src;
             imageModalImg.alt = alt || '';
+            // Reset rotation and let the CSS pop-in animation play from scratch
+            rotX = 0; rotY = 0;
+            imageModalImg.classList.remove('rotating', 'spinning');
+            imageModalImg.style.transform = '';
             imageModal.classList.add('active');
             document.body.style.overflow = 'hidden';
+            // Begin the slow idle flip once the pop-in animation has finished
+            setTimeout(startAutoSpin, 450);
         }
 
         function closeImageModal() {
+            stopAutoSpin();
             imageModal.classList.remove('active');
             document.body.style.overflow = '';
         }
+
+        imageModalImg.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            dragging = true;
+            startX = e.clientX;
+            startY = e.clientY;
+            baseX = rotX;
+            baseY = rotY;
+            imageModalImg.classList.add('rotating');
+            imageModalImg.setPointerCapture(e.pointerId);
+        });
+
+        imageModalImg.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            rotY = baseY + (e.clientX - startX) * ROTATE_SPEED;
+            rotX = baseX - (e.clientY - startY) * ROTATE_SPEED;
+            applyRotation();
+        });
+
+        function endDrag(e) {
+            if (!dragging) return;
+            dragging = false;
+            imageModalImg.classList.remove('rotating');
+            if (e && e.pointerId != null && imageModalImg.hasPointerCapture?.(e.pointerId)) {
+                imageModalImg.releasePointerCapture(e.pointerId);
+            }
+        }
+        imageModalImg.addEventListener('pointerup', endDrag);
+        imageModalImg.addEventListener('pointercancel', endDrag);
+
+        // Double-click (or double-tap) eases the image back to flat
+        imageModalImg.addEventListener('dblclick', () => {
+            rotX = 0; rotY = 0;
+            applyRotation();
+        });
 
         document.addEventListener('click', (e) => {
             const target = e.target.closest('#projects-grid .work-thumb img, #activities-grid .work-thumb img');
