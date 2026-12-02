@@ -125,6 +125,18 @@
             white-space: nowrap;
         }
         .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+        .nav-links a { position: relative; }
+        .nav-links a.active::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            bottom: -7px;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
         .btn-resume-nav {
             border: 1px solid var(--line);
             padding: 9px 18px;
@@ -1572,8 +1584,7 @@
             const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             if (reduceMotion || !('IntersectionObserver' in window)) return;
 
-            // Group selector -> whether its direct cards should stagger, and whether the
-            // reveal is reversible (toggles with scroll) vs one-time.
+            // Group selector -> whether its direct cards should stagger. Reveal is one-time.
             const groups = [
                 { sel: '.section-head', stagger: false },
                 { sel: '.section-sub', stagger: false },
@@ -1581,42 +1592,36 @@
                 { sel: '.stats-bar .stat-item', stagger: true },
                 { sel: '.exp-group', stagger: true },
                 { sel: '.edu-card', stagger: false },
-                { sel: '#library-grid .work-card:not(.hidden-item)', stagger: true, reversible: true },
-                { sel: '#projects-grid .work-card:not(.hidden-item)', stagger: true, reversible: true },
-                { sel: '#activities-grid .work-card:not(.hidden-item)', stagger: true, reversible: true },
+                { sel: '#library-grid .work-card:not(.hidden-item)', stagger: true },
+                { sel: '#projects-grid .work-card:not(.hidden-item)', stagger: true },
+                { sel: '#activities-grid .work-card:not(.hidden-item)', stagger: true },
                 { sel: '.show-more-wrap', stagger: false },
             ];
 
-            const reversibleEls = new WeakSet();
-
+            // One-time reveal: fade in once when the element enters, then stop observing
             const observer = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
-                    if (reversibleEls.has(entry.target)) {
-                        // Reverse animation: fade in on enter, fade back out on leave
-                        entry.target.classList.toggle('in-view', entry.isIntersecting);
-                    } else if (entry.isIntersecting) {
+                    if (entry.isIntersecting) {
                         entry.target.classList.add('in-view');
                         observer.unobserve(entry.target);
                     }
                 });
             }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
 
-            groups.forEach(({ sel, stagger, reversible }) => {
+            groups.forEach(({ sel, stagger }) => {
                 const els = Array.from(document.querySelectorAll(sel));
                 els.forEach((el, i) => {
                     el.classList.add('reveal');
                     if (stagger) el.style.setProperty('--reveal-delay', `${Math.min(i, 6) * 90}ms`);
-                    if (reversible) reversibleEls.add(el);
                     observer.observe(el);
                 });
             });
 
-            // Expose reversible registration for load-more cards
+            // Register load-more cards into the same reversible reveal
             registerReveal = (els) => {
                 els.forEach((el, i) => {
                     el.classList.add('reveal');
                     el.style.setProperty('--reveal-delay', `${Math.min(i, 6) * 90}ms`);
-                    reversibleEls.add(el);
                 });
                 // Flush the hidden state so cards already on-screen transition instead of
                 // popping when the observer adds in-view this frame.
@@ -1654,6 +1659,40 @@
                     el.style.transform = `translate3d(${(dx * p).toFixed(2)}px, 0, 0)`;
                     el.style.opacity = (1 - p * 0.85).toFixed(3);
                 });
+            }
+            function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+            window.addEventListener('scroll', onScroll, { passive: true });
+            window.addEventListener('resize', onScroll);
+            update();
+        })();
+
+        // Scrollspy: highlight the nav tab for the section currently in view
+        (function initScrollSpy() {
+            const links = Array.from(document.querySelectorAll('.nav-links a'));
+            if (!links.length) return;
+            // Pair each link with its target section (Home / "#" has none)
+            const sectioned = links
+                .map(link => {
+                    const href = link.getAttribute('href') || '';
+                    const id = href.length > 1 && href.startsWith('#') ? href.slice(1) : null;
+                    return { link, section: id && document.getElementById(id) };
+                })
+                .filter(m => m.section);
+
+            const LINE = 120; // viewport line just below the sticky nav
+
+            let ticking = false;
+            function update() {
+                ticking = false;
+                let active = links[0]; // default to Home at the top
+                sectioned.forEach(({ link, section }) => {
+                    if (section.getBoundingClientRect().top <= LINE) active = link;
+                });
+                // At the very bottom, force the last section (may be too short to cross LINE)
+                if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+                    active = sectioned[sectioned.length - 1].link;
+                }
+                links.forEach(l => l.classList.toggle('active', l === active));
             }
             function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
             window.addEventListener('scroll', onScroll, { passive: true });
