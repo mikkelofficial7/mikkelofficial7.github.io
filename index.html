@@ -752,21 +752,26 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            opacity: 0;
             pointer-events: none;
-            transition: opacity .25s ease;
+            visibility: hidden;
         }
-        .image-modal.active { opacity: 1; pointer-events: auto; }
+        .image-modal.active { pointer-events: auto; visibility: visible; }
         .image-modal-backdrop {
             position: absolute;
             inset: 0;
             background: rgba(15,23,42,0.78);
+            opacity: 0;
+            transition: opacity .35s ease;
         }
+        .image-modal.active .image-modal-backdrop { opacity: 1; }
+        .image-modal.closing .image-modal-backdrop { opacity: 0; }
         .image-modal-content {
             position: relative;
             z-index: 1;
             max-width: 90vw;
             max-height: 85vh;
+        }
+        .image-modal-content {
             perspective: 1400px;
         }
         .image-modal-content img {
@@ -776,44 +781,24 @@
             border-radius: 14px;
             box-shadow: 0 30px 60px -12px rgba(0,0,0,0.5);
             background: #fff;
-            transform: translateY(48px) scale(0.92);
-            opacity: 0;
-            transition: transform .4s cubic-bezier(.22,1,.36,1), opacity .35s ease;
-            transform-style: preserve-3d;
-            backface-visibility: visible;
+            /* Zoom transition is driven by JS (FLIP from the clicked thumbnail);
+               transform-origin is toggled between top-left (zoom) and center (rotate). */
+            transform-origin: top left;
+            will-change: transform;
             cursor: grab;
             touch-action: none;
             -webkit-user-select: none;
             user-select: none;
             -webkit-user-drag: none;
+            backface-visibility: visible;
         }
-        .image-modal.active .image-modal-content img {
-            transform: translateY(0) scale(1);
-            opacity: 1;
+        .image-modal-content img.zooming {
+            transition: transform .45s cubic-bezier(.22, 1, .36, 1);
         }
-        /* While auto-spinning or dragging: drop the transform easing so motion stays smooth / tracks 1:1 */
-        .image-modal-content img.spinning,
-        .image-modal-content img.rotating {
-            transition: opacity .35s ease;
+        .image-modal-content img.resetting {
+            transition: transform .32s cubic-bezier(.22, 1, .36, 1);
         }
         .image-modal-content img.rotating { cursor: grabbing; }
-        .image-modal-hint {
-            position: absolute;
-            left: 50%;
-            bottom: -34px;
-            transform: translateX(-50%);
-            white-space: nowrap;
-            font-size: 12px;
-            font-weight: 600;
-            color: rgba(255,255,255,0.85);
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity .3s ease;
-        }
-        .image-modal.active .image-modal-hint { opacity: 1; }
         .image-modal-close {
             position: absolute;
             top: -16px;
@@ -1345,7 +1330,6 @@
         <div class="image-modal-content">
             <button class="image-modal-close" id="image-modal-close" aria-label="Close">&times;</button>
             <img id="image-modal-img" src="" alt="">
-            <div class="image-modal-hint"><i class="fa-solid fa-arrows-rotate"></i> Drag to rotate &middot; double-click to reset</div>
         </div>
     </div>
 
@@ -1719,25 +1703,34 @@
 
         const imageModal = document.getElementById('image-modal');
         const imageModalImg = document.getElementById('image-modal-img');
-
-        let rotX = 0, rotY = 0;
-        let dragging = false, startX = 0, startY = 0, baseX = 0, baseY = 0;
-        const ROTATE_SPEED = 0.6; // degrees per pixel dragged
-        const AUTO_SPIN_SPEED = 24; // degrees per second for the idle horizontal flip
-        const AUTO_SPIN_RANGE = 20; // flips back and forth between -20 and +20 degrees
         const reduceMotionImg = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        let spinRaf = null, lastSpinTs = 0, spinDir = 1;
+        let originEl = null;      // the thumbnail that was clicked (zoom source/target)
+        let closeTimer = null;
 
+        // 3D rotation state (enabled only after zoom-in finishes, before zoom-out)
+        let rotX = 0, rotY = 0, spinDir = 1;
+        let dragging = false, startX = 0, startY = 0, baseX = 0, baseY = 0;
+        let spinRaf = null, lastSpinTs = 0, rotationActive = false;
+        const ROTATE_SPEED = 0.6;
+        const AUTO_SPIN_SPEED = 24;  // deg/sec idle flip
+        const AUTO_SPIN_RANGE = 20;  // rocks between -20 and +20 deg
+
+        // Transform that maps the full modal image onto the thumbnail's rect.
+        // transform-origin is top-left during zoom, so translate first then scale.
+        function invertTransform(fullRect, thumbRect) {
+            const sx = thumbRect.width / fullRect.width;
+            const sy = thumbRect.height / fullRect.height;
+            const tx = thumbRect.left - fullRect.left;
+            const ty = thumbRect.top - fullRect.top;
+            return `translate(${tx}px, ${ty}px) scale(${sx}, ${sy})`;
+        }
         function applyRotation() {
             imageModalImg.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg) scale(1)`;
         }
-
         function spinStep(ts) {
-            if (!imageModal.classList.contains('active')) { spinRaf = null; return; }
+            if (!rotationActive || !imageModal.classList.contains('active')) { spinRaf = null; return; }
             if (lastSpinTs && !dragging) {
                 rotY += AUTO_SPIN_SPEED * (ts - lastSpinTs) / 1000 * spinDir;
-                // Reverse direction past the edges so it rocks back and forth (and eases
-                // back into range smoothly if a drag left it outside -20..20)
                 if (rotY > AUTO_SPIN_RANGE) spinDir = -1;
                 else if (rotY < -AUTO_SPIN_RANGE) spinDir = 1;
                 applyRotation();
@@ -1745,56 +1738,120 @@
             lastSpinTs = ts;
             spinRaf = requestAnimationFrame(spinStep);
         }
-
         function startAutoSpin() {
-            if (reduceMotionImg || spinRaf || !imageModal.classList.contains('active')) return;
-            imageModalImg.classList.add('spinning');
+            if (spinRaf) return;
             lastSpinTs = 0;
             spinRaf = requestAnimationFrame(spinStep);
         }
-
         function stopAutoSpin() {
             if (spinRaf) { cancelAnimationFrame(spinRaf); spinRaf = null; }
-            imageModalImg.classList.remove('spinning');
         }
 
-        function openImageModal(src, alt) {
-            imageModalImg.src = src;
-            imageModalImg.alt = alt || '';
-            // Reset rotation and let the CSS pop-in animation play from scratch
-            rotX = 0; rotY = 0;
-            imageModalImg.classList.remove('rotating', 'spinning');
-            imageModalImg.style.transform = '';
+        // Hand off from zoom-in to the 3D rotation. Transform is identity here, so we can
+        // flip transform-origin to center without any visual jump.
+        function enableRotation() {
+            imageModalImg.classList.remove('zooming');
+            imageModalImg.style.transformOrigin = 'center center';
+            rotX = 0; rotY = 0; spinDir = 1;
+            rotationActive = true;
+            applyRotation();
+            startAutoSpin();
+        }
+
+        function openImageModal(thumbImg) {
+            clearTimeout(closeTimer);
+            originEl = thumbImg;
+            rotationActive = false;
+            stopAutoSpin();
+            imageModalImg.src = thumbImg.src;
+            imageModalImg.alt = thumbImg.alt || '';
+            imageModal.classList.remove('closing');
             imageModal.classList.add('active');
             document.body.style.overflow = 'hidden';
-            // Begin the slow idle flip once the pop-in animation has finished
-            setTimeout(startAutoSpin, 450);
+            imageModalImg.style.transformOrigin = 'top left';
+
+            if (reduceMotionImg) {
+                imageModalImg.style.transform = 'none';
+                return;
+            }
+            // FLIP zoom-in: measure full size, start collapsed on the thumbnail, animate out.
+            const play = () => {
+                imageModalImg.classList.remove('zooming', 'resetting');
+                imageModalImg.style.transform = 'none';
+                const fullRect = imageModalImg.getBoundingClientRect();
+                const thumbRect = originEl.getBoundingClientRect(); // after scroll-lock
+                imageModalImg.style.transform = invertTransform(fullRect, thumbRect);
+                void imageModalImg.offsetWidth; // flush the collapsed state
+                imageModalImg.classList.add('zooming');
+                imageModalImg.style.transform = 'translate(0px, 0px) scale(1, 1)';
+                // When the zoom-in settles, switch on the 3D rotation
+                clearTimeout(closeTimer);
+                closeTimer = setTimeout(enableRotation, 470);
+            };
+            if (imageModalImg.complete && imageModalImg.naturalWidth) {
+                requestAnimationFrame(play);
+            } else {
+                imageModalImg.addEventListener('load', () => requestAnimationFrame(play), { once: true });
+            }
+        }
+
+        function runZoomOut() {
+            imageModalImg.classList.remove('resetting');
+            imageModalImg.style.transformOrigin = 'top left';
+            const fullRect = imageModalImg.getBoundingClientRect();
+            const thumbRect = originEl.getBoundingClientRect();
+            imageModal.classList.add('closing');     // fade the backdrop out meanwhile
+            imageModalImg.classList.add('zooming');
+            imageModalImg.style.transform = invertTransform(fullRect, thumbRect);
+            closeTimer = setTimeout(finishClose, 480);
+        }
+
+        function finishClose() {
+            imageModal.classList.remove('active', 'closing');
+            imageModalImg.classList.remove('zooming', 'resetting', 'rotating');
+            imageModalImg.style.transform = 'none';
+            imageModalImg.style.transformOrigin = 'top left';
+            document.body.style.overflow = '';
+            originEl = null;
         }
 
         function closeImageModal() {
-            stopAutoSpin();
-            imageModal.classList.remove('active');
-            document.body.style.overflow = '';
+            if (!imageModal.classList.contains('active')) return;
+            clearTimeout(closeTimer);
+
+            if (reduceMotionImg || !originEl) { finishClose(); return; }
+
+            if (rotationActive) {
+                // Smoothly reset the 3D rotation to flat/default, THEN zoom out
+                rotationActive = false;
+                dragging = false;
+                stopAutoSpin();
+                imageModalImg.classList.remove('rotating');
+                imageModalImg.classList.add('resetting');
+                rotX = 0; rotY = 0;
+                applyRotation();
+                closeTimer = setTimeout(runZoomOut, 360); // after the reset settles
+            } else {
+                runZoomOut();
+            }
         }
 
+        // Drag to rotate (only while rotation is active, i.e. after zoom-in)
         imageModalImg.addEventListener('pointerdown', (e) => {
+            if (!rotationActive) return;
             e.preventDefault();
             dragging = true;
-            startX = e.clientX;
-            startY = e.clientY;
-            baseX = rotX;
-            baseY = rotY;
+            startX = e.clientX; startY = e.clientY;
+            baseX = rotX; baseY = rotY;
             imageModalImg.classList.add('rotating');
             imageModalImg.setPointerCapture(e.pointerId);
         });
-
         imageModalImg.addEventListener('pointermove', (e) => {
             if (!dragging) return;
             rotY = baseY + (e.clientX - startX) * ROTATE_SPEED;
             rotX = baseX - (e.clientY - startY) * ROTATE_SPEED;
             applyRotation();
         });
-
         function endDrag(e) {
             if (!dragging) return;
             dragging = false;
@@ -1806,15 +1863,9 @@
         imageModalImg.addEventListener('pointerup', endDrag);
         imageModalImg.addEventListener('pointercancel', endDrag);
 
-        // Double-click (or double-tap) eases the image back to flat
-        imageModalImg.addEventListener('dblclick', () => {
-            rotX = 0; rotY = 0;
-            applyRotation();
-        });
-
         document.addEventListener('click', (e) => {
             const target = e.target.closest('#projects-grid .work-thumb img, #activities-grid .work-thumb img');
-            if (target) openImageModal(target.src, target.alt);
+            if (target) openImageModal(target);
         });
 
         document.getElementById('image-modal-close').addEventListener('click', closeImageModal);
