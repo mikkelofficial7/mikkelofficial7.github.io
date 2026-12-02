@@ -1549,15 +1549,17 @@
         renderCardGrid('projects-grid', dataProjects, { withTags: true, collapseAfter: 6 });
         renderCardGrid('activities-grid', dataVoluntary, { withTags: false, collapseAfter: 3 });
 
+        // Assigned by initScrollReveal; registers newly shown cards as reversible reveals.
+        let registerReveal = () => {};
+
         function wireShowMore(buttonId, gridId) {
             document.getElementById(buttonId).addEventListener('click', (e) => {
                 const hiddenItems = Array.from(document.querySelectorAll(`#${gridId} .hidden-item`));
-                hiddenItems.forEach((el, i) => {
-                    el.classList.remove('hidden-item');
-                    el.classList.add('card-reveal');
-                    setTimeout(() => el.classList.add('card-visible'), i * 300);
-                });
+                hiddenItems.forEach(el => el.classList.remove('hidden-item'));
                 e.target.remove();
+                // Fold the newly shown cards into the reversible reveal (fade in now, and
+                // fade back out / in again on scroll like the rest of the grid)
+                registerReveal(hiddenItems);
             });
         }
 
@@ -1570,7 +1572,8 @@
             const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             if (reduceMotion || !('IntersectionObserver' in window)) return;
 
-            // Group selector -> whether its direct cards should stagger
+            // Group selector -> whether its direct cards should stagger, and whether the
+            // reveal is reversible (toggles with scroll) vs one-time.
             const groups = [
                 { sel: '.section-head', stagger: false },
                 { sel: '.section-sub', stagger: false },
@@ -1578,29 +1581,48 @@
                 { sel: '.stats-bar .stat-item', stagger: true },
                 { sel: '.exp-group', stagger: true },
                 { sel: '.edu-card', stagger: false },
-                { sel: '#library-grid .work-card:not(.hidden-item)', stagger: true },
-                { sel: '#projects-grid .work-card:not(.hidden-item)', stagger: true },
-                { sel: '#activities-grid .work-card:not(.hidden-item)', stagger: true },
+                { sel: '#library-grid .work-card:not(.hidden-item)', stagger: true, reversible: true },
+                { sel: '#projects-grid .work-card:not(.hidden-item)', stagger: true, reversible: true },
+                { sel: '#activities-grid .work-card:not(.hidden-item)', stagger: true, reversible: true },
                 { sel: '.show-more-wrap', stagger: false },
             ];
 
+            const reversibleEls = new WeakSet();
+
             const observer = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
-                    if (entry.isIntersecting) {
+                    if (reversibleEls.has(entry.target)) {
+                        // Reverse animation: fade in on enter, fade back out on leave
+                        entry.target.classList.toggle('in-view', entry.isIntersecting);
+                    } else if (entry.isIntersecting) {
                         entry.target.classList.add('in-view');
                         observer.unobserve(entry.target);
                     }
                 });
             }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
 
-            groups.forEach(({ sel, stagger }) => {
+            groups.forEach(({ sel, stagger, reversible }) => {
                 const els = Array.from(document.querySelectorAll(sel));
                 els.forEach((el, i) => {
                     el.classList.add('reveal');
                     if (stagger) el.style.setProperty('--reveal-delay', `${Math.min(i, 6) * 90}ms`);
+                    if (reversible) reversibleEls.add(el);
                     observer.observe(el);
                 });
             });
+
+            // Expose reversible registration for load-more cards
+            registerReveal = (els) => {
+                els.forEach((el, i) => {
+                    el.classList.add('reveal');
+                    el.style.setProperty('--reveal-delay', `${Math.min(i, 6) * 90}ms`);
+                    reversibleEls.add(el);
+                });
+                // Flush the hidden state so cards already on-screen transition instead of
+                // popping when the observer adds in-view this frame.
+                void document.body.offsetWidth;
+                els.forEach(el => observer.observe(el));
+            };
         })();
 
         // Hero: spread left/right following scroll position. The text column drifts left,
