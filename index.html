@@ -16,7 +16,7 @@
     <meta name="twitter:image" content="https://avatars.githubusercontent.com/u/25360843?v=4">
 
     <title>Mikkel Septiano - Portfolio</title>
-    <link rel="icon" href="portfolio.png">
+    <link rel="icon" href="assets/portfolio.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         :root {
@@ -74,6 +74,8 @@
             overflow-x: hidden;
         }
         a { color: inherit; text-decoration: none; }
+        button { transition: transform .2s ease; }
+        button:hover { transform: scale(1.01); }
         img { max-width: 100%; }
         .wrap {
             max-width: 1180px;
@@ -97,7 +99,7 @@
         .nav-inner {
             display: flex;
             align-items: center;
-            justify-content: space-between;
+            justify-content: center;
             padding: 18px 0;
         }
         .nav-brand {
@@ -149,7 +151,7 @@
             gap: 8px;
             transition: all .2s ease;
         }
-        .btn-resume-nav:hover { border-color: var(--accent); color: var(--accent); }
+        .btn-resume-nav:hover { border-color: var(--accent); color: var(--accent); transform: scale(1.01); }
         .theme-toggle-btn {
             width: 38px;
             height: 38px;
@@ -165,7 +167,7 @@
             transition: all .2s ease;
             flex-shrink: 0;
         }
-        .theme-toggle-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .theme-toggle-btn:hover { border-color: var(--accent); color: var(--accent); transform: scale(1.01); }
         .theme-toggle-btn .fa-sun { display: none; }
         html[data-theme="dark"] .theme-toggle-btn .fa-sun { display: inline-block; }
         html[data-theme="dark"] .theme-toggle-btn .fa-moon { display: none; }
@@ -239,12 +241,17 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 13px 22px;
+            padding: 12px 22px;
             border-radius: 10px;
-            font-weight: 600;
             font-size: 14.5px;
-            transition: transform .2s ease, box-shadow .2s ease;
+            font-weight: 600;
+            line-height: 1;
+            border: 1px solid transparent;
+            cursor: pointer;
+            font-family: inherit;
+            transition: transform .2s ease;
         }
+        .btn:hover { transform: scale(1.01); }
         .btn-primary {
             background: var(--accent);
             color: #fff;
@@ -260,7 +267,7 @@
             border: 1px solid var(--line);
             color: var(--ink);
         }
-        .btn-outline:hover { border-color: var(--ink); transform: translateY(-2px); }
+        .btn-outline:hover { border-color: var(--ink); transform: translateY(-2px) scale(1.01); }
         .hero-note {
             color: var(--ink-faint);
             font-size: 13.5px;
@@ -488,7 +495,7 @@
         }
         .section-head h2 { font-size: 1.7rem; margin: 0; font-weight: 800; }
         .section-head .view-all { font-size: 14px; font-weight: 600; color: var(--accent); white-space: nowrap; }
-        .section-head .view-all:hover { text-decoration: underline; }
+        .section-head .view-all:hover { text-decoration: none; }
         .section-sub { color: var(--ink-soft); margin-top: -18px; margin-bottom: 28px; font-size: 14.5px; }
         @media (max-width: 480px) {
             .section-head h2 { font-size: 1.4rem; }
@@ -551,7 +558,7 @@
         }
         .work-body p { font-size: 13.5px; color: var(--ink-soft); line-height: 1.6; margin: 0 0 14px; }
         .work-link { font-size: 13.5px; font-weight: 700; color: var(--accent); }
-        .work-link:hover { text-decoration: underline; }
+        .work-link:hover { text-decoration: none; }
 
         /* Selected work cards: image-only with overlayed corner labels */
         #work .work-card { position: relative; height: 320px; background: var(--surface-soft); }
@@ -742,7 +749,25 @@
         .exp-role-body li { font-size: 13.5px; color: var(--ink-soft); line-height: 1.6; }
         .exp-role-body li + li { margin-top: 4px; }
         #projects-grid .work-thumb img,
-        #activities-grid .work-thumb img { cursor: zoom-in; }
+        #activities-grid .work-thumb img { cursor: default; pointer-events: none; }
+        /* "Read more" button inside a book cover */
+        .read-more-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            width: fit-content;
+            margin-top: 8px;
+            padding: 7px 16px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #000;
+            background: #F2F2EB;
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background .2s ease;
+        }
+        .read-more-btn:hover { background: #e6e6dc; }
 
         /* Image popup modal */
         .image-modal {
@@ -774,13 +799,43 @@
         .image-modal-content {
             perspective: 1400px;
         }
+        /* Closed book (book-close.png) shown during the open/close fold animation */
+        #book-close-img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            height: 85vh;
+            max-height: 85vh;
+            width: auto;
+            opacity: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+        /* Content panels fade in after the book opens */
+        .book-page { opacity: 0; transition: opacity .35s ease; }
+        .image-modal.pages-shown .book-page { opacity: 1; }
+        /* "tap anywhere to close" hint above the book */
+        .modal-hint {
+            position: absolute;
+            /* book-open.png has ~11.4% transparent space above the visible book;
+               anchor to the real book top so the gap is 13px to the book, not the image. */
+            top: 11.4%;
+            left: 50%;
+            transform: translate(-50%, calc(-100% - 13px));
+            color: #f3e4bf;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+            opacity: 0.9;
+            pointer-events: none;
+        }
         .image-modal-content img {
             display: block;
             max-width: 90vw;
             max-height: 85vh;
-            border-radius: 14px;
-            box-shadow: 0 30px 60px -12px rgba(0,0,0,0.5);
-            background: #fff;
+            background: transparent;
             /* Zoom transition is driven by JS (FLIP from the clicked thumbnail);
                transform-origin is toggled between top-left (zoom) and center (rotate). */
             transform-origin: top left;
@@ -799,6 +854,59 @@
             transition: transform .32s cubic-bezier(.22, 1, .36, 1);
         }
         .image-modal-content img.rotating { cursor: grabbing; }
+        /* Two translucent panels sized to the book's left & right parchment pages.
+           Left = content, right = image (if any). Percentages track the pages. */
+        .book-page {
+            position: absolute;
+            top: calc(11% + 20px);          /* 20px top margin */
+            height: calc(73% - 40px);       /* 20px top + 20px bottom margin */
+            z-index: 2;
+            box-sizing: border-box;
+            background: rgba(242, 242, 235, 0.4);
+            border: 1px solid rgba(0,0,0,0.12);
+            border-radius: 6px;
+            color: #000;
+            pointer-events: auto;
+        }
+        /* overscroll-behavior: contain keeps the scroll inside the panel (page won't scroll) */
+        .book-page-left  { left: 13.5%; width: 32%; padding: 22px 24px; overflow-y: auto; overscroll-behavior: contain; position: absolute; }
+        .book-page-right { left: 54.5%; width: 32%; padding: 14px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .book-page-right:empty { display: none; }
+        .book-page-right img {
+            max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 4px;
+            transform-origin: center center;
+            will-change: transform;
+            cursor: zoom-in;
+            -webkit-user-drag: none; user-select: none;
+        }
+        .book-page-right.zoomed img { cursor: grab; }
+        .book-page-right.panning img { cursor: grabbing; }
+        .book-page-left .work-icon {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #6b1f2e;
+            background: rgba(255,255,255,0.55);
+            border: 1px solid rgba(0,0,0,0.1);
+            border-radius: 8px;
+        }
+        .book-page-left h3 { margin: 0 0 10px; padding-right: 56px; font-size: 17px; line-height: 1.25; color: #000; }
+        .book-page-left p { margin: 10px 0; font-size: 13.5px; line-height: 1.55; color: #1a1a1a; }
+        .book-page-left .work-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+        .book-page-left .work-tags span {
+            font-size: 11px; padding: 3px 9px; border-radius: 999px;
+            background: rgba(0,0,0,0.07); color: #000;
+        }
+        .book-page-left .work-link {
+            display: inline-flex; align-items: center; gap: 7px; margin-top: 8px;
+            font-size: 13px; font-weight: 700; color: #6b1f2e;
+        }
         .image-modal-close {
             position: absolute;
             top: -16px;
@@ -826,7 +934,7 @@
         }
 
         /* Footer */
-        footer { padding: 30px 0 50px; }
+        footer { padding: 30px 0; }
         .footer-inner {
             display: flex;
             align-items: center;
@@ -834,10 +942,10 @@
             border-top: 1px solid var(--line);
             padding-top: 24px;
             font-size: 13px;
-            color: var(--ink-faint);
+            color: #f3e4bf;
         }
         .footer-social { display: flex; gap: 18px; }
-        .footer-social a:hover { color: var(--ink); }
+        .footer-social a:hover { color: #e0b762; }
         @media (max-width: 600px) {
             .footer-inner { flex-direction: column; gap: 14px; text-align: center; }
         }
@@ -870,10 +978,10 @@
             border-radius: 8px;
             font-size: 12.5px;
             font-weight: 600;
-            color: var(--ink-soft);
+            color: #f3e4bf;
             transition: all .2s ease;
         }
-        .social-bar a:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+        .social-bar a:hover { border-color: #e0b762; color: #e0b762; transform: translateY(-2px); }
 
         /* Education */
         .edu-card {
@@ -985,6 +1093,432 @@
         @media (prefers-reduced-motion: reduce) {
             .grid-rise { opacity: 1; transform: none; transition: none; }
         }
+
+        /* ============================================================
+           Stripe-Press-style BOOKSHELF (libraries / projects / activities)
+           Spine = book.png; click flips 3D to the front cover = book-front.png.
+           ============================================================ */
+        .shelf {
+            display: flex;
+            align-items: stretch;
+            gap: 8px;
+            overflow-x: auto;
+            overflow-y: visible;
+            padding: 24px 4px 44px;
+            perspective: 2400px;
+        }
+        .shelf .work-card {
+            position: relative;
+            flex: 0 0 auto;
+            width: 64px;
+            height: 500px;
+            border: none;
+            cursor: pointer;
+            background: none;
+            transition: width .6s cubic-bezier(.3, .9, .3, 1), transform .6s cubic-bezier(.3, .9, .3, 1);
+        }
+        .shelf .work-card:not(.book-open):hover { transform: translateY(-7px); }
+        .shelf .work-card.book-open {
+            width: 360px;
+            transform: translateY(-18px);
+            z-index: 5;
+        }
+        /* The 3D hinge: rotates from spine (0deg) to front cover (-180deg) */
+        .book-3d {
+            position: absolute;
+            inset: 0;
+            transform-style: preserve-3d;
+            transition: transform .6s cubic-bezier(.3, .9, .3, 1);
+        }
+        .shelf .work-card.book-open .book-3d { transform: rotateY(-180deg); }
+        .book-face {
+            position: absolute;
+            inset: 0;
+            border-radius: 3px 8px 8px 3px;
+            overflow: hidden;
+            backface-visibility: hidden;
+            background-size: cover;
+            background-position: center;
+        }
+        .book-spine { background-image: url('assets/book.png'); }
+        .book-front {
+            background-image: url('assets/book-front.png');
+            transform: rotateY(180deg);
+        }
+        /* Spine vertical title */
+        .book-spine {
+            display: flex;
+            align-items: center;      /* centre the title plaque along the spine */
+            justify-content: center;
+            padding: 16px 0;
+        }
+        .book-spine span {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            /* big maroon plaque filling most of the spine, text centered inside */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            width: 42px;
+            height: 50%;
+            color: #f3e4bf;
+            font-weight: 800;
+            font-size: 12.5px;
+            line-height: 1.3;
+            white-space: nowrap;
+            overflow: hidden;
+            background: rgba(107, 31, 46, 0.3);
+            margin-right: 18px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.08);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.55);
+        }
+        /* Content framed inside the cover's gold border, centered and non-scrolling.
+           book-front.png has the spine on its left, so the gold board is right-of-centre:
+           inset is asymmetric (bigger on the left) to land inside the gold rectangle. */
+        .book-front-inner {
+            position: absolute;
+            inset: 5% 12% 5% 21%;
+            background: rgba(250, 246, 238, 0.2);
+            border-radius: 4px;
+            padding: 14px 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity .3s ease .32s;
+        }
+        .shelf .work-card.book-open .book-front-inner { opacity: 1; }
+        .shelf .work-body { padding: 0; }
+        /* Compact the cover content so it fits the cover without scrolling */
+        .shelf .work-thumb { height: 150px; border-radius: 6px; margin-bottom: 10px; }
+        .shelf .work-icon { margin-bottom: 10px; }
+        .shelf .work-body h3 {
+            font-size: 15px; line-height: 1.25; margin: 0 0 8px;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+            color: #fff;
+        }
+        .shelf .work-body p {
+            font-size: 12.5px; line-height: 1.5; margin: 8px 0 10px;
+            display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+            color: #fff;
+        }
+        .shelf .work-tags { gap: 5px; margin-bottom: 4px; }
+        .shelf .work-tags span { font-size: 10.5px; padding: 2px 8px; color: #000; }
+        .shelf .work-link { font-size: 13px; color: #fff; }
+        .shelf .work-icon { color: #fff; }
+        .shelf .book-front-inner .read-more-btn { color: #000; border-color: rgba(0,0,0,0.5); }
+        /* Keep white in dark mode too (override any theme rules) */
+        html[data-theme="dark"] .shelf .book-front-inner,
+        html[data-theme="dark"] .shelf .book-front-inner h3,
+        html[data-theme="dark"] .shelf .book-front-inner p,
+        html[data-theme="dark"] .shelf .book-front-inner .work-icon,
+        html[data-theme="dark"] .shelf .book-front-inner .work-link,
+        html[data-theme="dark"] .shelf .book-front-inner .read-more-btn {
+            color: #fff;
+        }
+        html[data-theme="dark"] .shelf .book-front-inner .work-tags span,
+        html[data-theme="dark"] .shelf .book-front-inner .read-more-btn {
+            color: #000;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .shelf .work-card,
+            .book-3d,
+            .book-front-inner { transition: none; }
+        }
+
+        /* ============================================================
+           2-UP SPLIT SCREEN  (left: profile/story · right: book library)
+           ============================================================ */
+        body { height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+        .nav { flex: 0 0 auto; }
+        .split { flex: 1 1 auto; display: flex; min-height: 0; }
+        .split-left, .split-right { height: 100%; overflow-y: auto; overflow-x: hidden; min-height: 0; }
+        .split-left { flex: 1 1 54%; display: flex; flex-direction: column; }
+        /* keep footer at the bottom of the left panel, fixed 45px tall */
+        .split-left > footer {
+            margin-top: auto;
+            margin-bottom: 30px;
+            flex: 0 0 45px;
+            height: 45px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+        }
+        .split-left > footer .footer-inner { width: 100%; }
+        .split-right {
+            flex: 1 1 46%;
+            background: #241a12;                 /* dark library wall */
+            color: #f3e4bf;
+            box-shadow: inset 10px 0 28px rgba(0,0,0,0.4);
+            padding-bottom: 15px;
+            margin-bottom: 35px;
+        }
+        .split-right a,
+        .split-right button,
+        .image-modal a,
+        .image-modal button {
+            transition: transform .2s ease;
+        }
+        .split-right a:hover,
+        .image-modal a:hover {
+            transform: scale(1.025);
+        }
+        .split-right button:hover,
+        .image-modal button:hover {
+            transform: scale(1.025);
+        }
+        /* Left column adapts to the narrower width */
+        .split-left .hero-grid { grid-template-columns: 1fr; gap: 24px; }
+        .split-left .hero-visual { grid-template-columns: 1fr; max-width: 380px; margin-top: 6px; }
+        .split-left .work-grid { grid-template-columns: 1fr; }
+        .split-left #work .work-card { height: 230px; }
+        /* Right column: library panel */
+        .right-head {
+            position: sticky; top: 0; z-index: 3;
+            background: #241a12;
+            padding: 24px 30px 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+        }
+        .right-head-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+        }
+        .right-head-toggles {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            padding-top: 2px;
+        }
+        .section-toggle {
+            border: 0;
+            background: transparent;
+            padding: 0;
+            width: 34px;
+            height: 34px;
+            cursor: pointer;
+            line-height: 0;
+            transition: transform .2s ease;
+        }
+        .section-toggle:hover {
+            transform: scale(1.05);
+        }
+        .section-toggle img {
+            width: 34px;
+            height: 34px;
+            display: block;
+            object-fit: contain;
+        }
+        .section-toggle .toggle-icon-active { display: none; }
+        .section-toggle .toggle-icon-inactive { display: block; }
+        .section-toggle.is-active .toggle-icon-active { display: block; }
+        .section-toggle.is-active .toggle-icon-inactive { display: none; }
+        .right-head h2 { margin: 0; font-size: 1.5rem; color: #f3e4bf; }
+        #right-head-section { color: #e0b762; font-weight: 600; }
+        #right-head-section:not(:empty)::before { content: "· "; color: #c7ac82; font-weight: 400; }
+        .right-head p { margin: 6px 0 0; font-size: 13.5px; color: #c7ac82; }
+        .split-right section { padding: 18px 0 2px; }
+        .split-right .section-head { padding: 0 30px; margin-bottom: 4px; }
+        .split-right .section-head h2 { color: #f3e4bf; font-size: 1.2rem; }
+        .split-right .section-head .view-all { color: #c7ac82; }
+        .split-right .shelf { padding: 10px 24px 8px; }
+        .split-right::-webkit-scrollbar { width: 10px; }
+        .split-right::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 6px; }
+
+        @media (max-width: 900px) {
+            body { height: auto; overflow: visible; display: block; }
+            .split { flex-direction: column; }
+            .split-left, .split-right { height: auto; overflow: visible; flex: none; }
+            .right-head { position: static; }
+        }
+
+        /* ============================================================
+           LIBRARY THEME for the left panel: aged-parchment "page",
+           brown ink, maroon + gold accents, serif headings, leather nav.
+           Done by re-defining the theme variables scoped to .split-left.
+           ============================================================ */
+        .split-left {
+            --accent: #8f2a38;
+            --accent-dark: #6b1f2e;
+            --ink: #2e2114;
+            --ink-soft: #5a4632;
+            --ink-faint: #8a7254;
+            --line: #cdb88c;
+            --surface: #f4ead3;
+            --surface-soft: #e9dcbf;
+            background: #241a12;           /* match the right (library) panel */
+            color: var(--ink);
+        }
+        .split-left h1, .split-left h2, .split-left h3, .split-left h4,
+        .split-left .section-head h2 {
+            font-family: Georgia, "Times New Roman", serif;
+            letter-spacing: 0;
+        }
+        /* Nav as a dark leather bar to crown the library */
+        .nav {
+            background: #241a12;
+            border-bottom: 2px solid #3a2a18;
+            backdrop-filter: none;
+        }
+        .nav-brand, .nav-links a, .btn-resume-nav, .theme-toggle-btn { color: #f3e4bf; }
+        .nav-links { color: #d8c6a0; }
+        .nav-links a:hover, .nav-links a.active { color: #e0b762; }
+        .nav-links a.active::after { background: #e0b762; }
+        .btn-resume-nav { border-color: rgba(243,228,191,0.3); }
+        .btn-resume-nav:hover { border-color: #e0b762; color: #e0b762; }
+        .theme-toggle-btn { border-color: rgba(243,228,191,0.3); }
+        .theme-toggle-btn:hover { border-color: #e0b762; color: #e0b762; }
+        .nav-logo { border-color: rgba(243,228,191,0.4); }
+
+        /* ============================================================
+           LEFT PANEL: vertical manila-folder picker (folders.png)
+           4 folders stacked top to bottom; collapsed ones show a
+           horizontal tab title, the picked one expands to reveal its content.
+           ============================================================ */
+        .card-stack {
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: stretch;
+            gap: 0;
+            height: auto;
+            width: 100%;
+            max-width: none;
+            margin: 0;           /* override .wrap's auto margins (would collapse width in the flex column) */
+            align-self: stretch;
+            box-sizing: border-box;
+            overflow: visible;
+            padding: 32px 2px 34px;
+        }
+        .stack-card {
+            position: relative;
+            flex: 0 0 auto;
+            height: 72px;                 /* collapsed; JS sets the open height for the accordion */
+            margin-top: -16px;            /* overlap: each folder covers the bottom of the one behind it */
+            border: none;
+            border-radius: 12px 12px 6px 6px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: height .5s cubic-bezier(.3, .9, .3, 1);
+            animation: deal-in .5s cubic-bezier(.3, .9, .3, 1) backwards;
+        }
+        /* Folder image lives on ::before so a per-folder color tint (filter) can be
+           applied to the image only, leaving the title/content untinted.
+           bottom-anchored + over-scaled crops folders-top.png's transparent top/side
+           padding so the folder fills the full panel width. */
+        .stack-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            /* per-folder color at 0.2 opacity (--fc) washed over the folder paper */
+            background:
+                linear-gradient(var(--fc, transparent), var(--fc, transparent)),
+                url('assets/folders-top.png') center bottom / 113% 109% no-repeat;
+            background-color: #c19266;
+        }
+        /* Layer so Overview is in front (bottom) cascading back to Education (top) */
+        .stack-card:nth-of-type(1) { z-index: 40; animation-delay: .05s; }  /* Overview */
+        .stack-card:nth-of-type(2) { z-index: 30; animation-delay: .13s; }  /* Featured Work */
+        .stack-card:nth-of-type(3) { z-index: 20; animation-delay: .21s; }  /* Experience */
+        .stack-card:nth-of-type(4) { z-index: 10; animation-delay: .29s; }  /* Education */
+        /* Per-folder color at 0.2 opacity (washed over the folder paper) */
+        .stack-card:nth-of-type(1) { --fc: rgba(244, 225, 184, 0.2); }  /* Overview  #F4E1B8 */
+        .stack-card:nth-of-type(2) { --fc: rgba(201, 169, 106, 0.2); }  /* Featured Work #C9A96A */
+        .stack-card:nth-of-type(3) { --fc: rgba(139, 94, 60, 0.2); }    /* Experience #8B5E3C */
+        .stack-card:nth-of-type(4) { --fc: rgba(74, 46, 27, 0.2); }     /* Education #4A2E1B */
+        @keyframes deal-in {
+            from { opacity: 0; transform: translateY(22px) scale(0.97); }
+            to   { opacity: 1; transform: none; }
+        }
+        /* Open folder swaps to the full folder (folders.png). Its open height is
+           set by JS to width*2/3 (folders.png is 1536x1024 = 3:2) and animated via
+           the height transition above for the accordion open/close. */
+        .stack-card.is-active { z-index: 50; }
+        /* Open folder swaps to the full folder image (keeps its per-folder color);
+           over-scale crops folders.png's transparent margins so no tan gap at corners. */
+        .stack-card.is-active::before {
+            background:
+                linear-gradient(var(--fc, transparent), var(--fc, transparent)),
+                url('assets/folders.png') center bottom / 113% 104% no-repeat;
+            background-color: #c19266;
+        }
+        .stack-card:not(.is-active):hover { filter: brightness(1.05); }
+
+        /* Folder title: left-aligned, anchored to the top tab band so it stays
+           visible (on the folder tab) when the folder is expanded. */
+        .stack-tab {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 10px;
+            padding: 0 0 0 8%;   /* %-based so the title tracks the folder image's left edge as it scales */
+            background: transparent;
+            border: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #5a4324;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .stack-tab i { color: #8a2a38; }
+
+        /* Open folder content — inset to sit INSIDE the folder body,
+           clear of the tab (top) and the folder edges/fold. */
+        .stack-panel {
+            position: absolute;
+            /* left/right equalised to the visible folder body (folders.png has a
+               touch more transparent padding on the right than the left) */
+            /* bottom 8% keeps content clear of the folder's fold line (~5% up) */
+            inset: 76px 8.2% 8% 7.4%;
+            opacity: 0;
+            display: block;
+            pointer-events: none;
+            transition: opacity .35s ease .15s;
+        }
+        .stack-card.is-active .stack-panel { opacity: 1; pointer-events: auto; }
+        .stack-inner {
+            height: 100%;
+            overflow: visible;        /* show all content; folder grows to fit (no inner scroll) */
+            background: rgba(255, 251, 243, 0.4);
+            color: var(--ink);
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+            display: flex;
+            flex-direction: column;
+            justify-content: safe center;
+        }
+        /* tighten the sections inside a folder */
+        .stack-inner section { padding: 10px 18px 18px; }
+        .stack-inner .hero { padding: 14px 18px 16px; }
+        .stack-inner .hero h1 { font-size: 28px; }
+        .stack-inner .section-head { margin-bottom: 16px; }
+        /* Featured work as a horizontal scrolling list */
+        .stack-inner #work .work-grid {
+            display: flex;
+            gap: 14px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding-bottom: 10px;
+            grid-template-columns: none;
+        }
+        .stack-inner #work .work-card {
+            flex: 0 0 240px;
+            height: 230px;
+        }
+
+        /* Hide all scrollbars site-wide (scrolling still works) */
+        * { scrollbar-width: none; -ms-overflow-style: none; }
+        *::-webkit-scrollbar { width: 0; height: 0; display: none; }
     </style>
 </head>
 <body>
@@ -995,26 +1529,11 @@
                 <img class="nav-logo" src="https://avatars.githubusercontent.com/u/25360843?v=4" alt="Mikkel Septiano"/>
                 <span>Mikkel Septiano</span>
             </div>
-            <div class="nav-links">
-                <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Home</a>
-                <a href="#work">Works</a>
-                <a href="#experience">Experiences</a>
-                <a href="#education">Education</a>
-                <a href="#library">Libraries</a>
-                <a href="#projects">Projects</a>
-                <a href="#activities">Activities</a>
-            </div>
-            <div style="display:flex; align-items:center; gap:10px;">
-                <a class="btn-resume-nav" href="https://github.com/mikkelofficial7/" target="_blank" rel="noopener noreferrer" style="margin-right:0;">
-                    <i class="fa-brands fa-github"></i> GitHub
-                </a>
-                <button class="theme-toggle-btn" id="theme-toggle-btn" type="button" aria-label="Toggle dark mode">
-                    <i class="fa-solid fa-moon"></i>
-                    <i class="fa-solid fa-sun"></i>
-                </button>
-            </div>
         </div>
     </nav>
+
+    <div class="split">
+    <div class="split-left" id="split-left">
 
     <div class="social-bar wrap">
         <a href="https://github.com/mikkelofficial7/" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github"></i> GitHub</a>
@@ -1024,13 +1543,16 @@
         <a href="https://plugins.jetbrains.com/vendor/mikkel-septiano" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-code"></i> JetBrains</a>
     </div>
 
-    <main class="wrap">
+    <div class="card-stack wrap">
+      <div class="stack-card" data-card="hero">
+        <button class="stack-tab" type="button"><i class="fa-regular fa-id-card"></i> Overview</button>
+        <div class="stack-panel"><div class="stack-inner">
 
         <section class="hero" id="about">
             <div class="hero-grid">
                 <div>
                     <div class="eyebrow">Senior Software Engineer</div>
-                    <h1><span id="typing-text"></span><span class="typing-cursor">&nbsp;</span></h1>
+                    <h1>Building reliable mobile and web experiences, from architecture to production.</h1>
                     <p class="lead">I'm a Senior Software Engineer with 7+ years of experience building high-quality mobile apps using Kotlin, Java, Android, Flutter and other cross-platform technologies.</p>
                     <div class="hero-ctas">
                         <a class="btn btn-primary" href="#work">Explore Projects <i class="fa fa-arrow-right"></i></a>
@@ -1047,62 +1569,15 @@
                         <span>PHP</span>
                     </div>
                 </div>
-
-                <div class="hero-visual">
-                    <div class="mock-phone">
-                        <div class="mock-phone-screen">
-                            <div class="mock-phone-status"><span id="phone-clock">9:41</span><span><i class="fa fa-wifi"></i> <i class="fa fa-battery-full"></i></span></div>
-                            <h4 id="phone-greeting">Good morning, Mikkel</h4>
-                            <p>Build better apps.</p>
-                            <div class="mock-phone-row"><i class="fa fa-credit-card"></i><div><b>Banking</b><span>Secure &amp; Simple</span></div></div>
-                            <div class="mock-phone-row"><i class="fa fa-cart-shopping"></i><div><b>Commerce</b><span>Shop Smarter</span></div></div>
-                            <div class="mock-phone-row"><i class="fa fa-hospital"></i><div><b>Healthcare</b><span>Care Made Simple</span></div></div>
-                            <div class="mock-phone-row"><i class="fa fa-laptop-code"></i><div><b>IT Consulting</b><span>Scale with Confidence</span></div></div>
-                            <div class="mock-phone-row"><i class="fa fa-landmark"></i><div><b>Financial Institution</b><span>Trusted &amp; Reliable</span></div></div>
-                            <div class="mock-phone-tabs">
-                                <span><i class="fa fa-house"></i><br/>Home</span>
-                                <span><i class="fa fa-compass"></i><br/>Discover</span>
-                                <span><i class="fa fa-user"></i><br/>Profile</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="visual-stack">
-                        <div class="mock-card mock-stat">
-                            <div class="label">Crash-free sessions</div>
-                            <div class="value">96.7% <small><i class="fa fa-arrow-up"></i> 3.2%</small></div>
-                        </div>
-
-                        <div class="mock-code" id="mock-code">
-                            <div><span class="kw">class</span> <span class="fn">MainActivity</span> :</div>
-                            <div>&nbsp;&nbsp;AppCompatActivity() {</div>
-                            <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">override fun</span> onCreate(</div>
-                            <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;savedInstanceState: Bundle?</div>
-                            <div>&nbsp;&nbsp;&nbsp;&nbsp;) {</div>
-                            <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">super</span>.onCreate(...)</div>
-                            <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setContentView(R.layout...)</div>
-                            <div>&nbsp;&nbsp;&nbsp;&nbsp;}</div>
-                            <div>&nbsp;&nbsp;}</div>
-                        </div>
-
-                        <div class="mock-card mock-tech">
-                            <ul>
-                                <li><i class="fa-brands fa-android icon-green"></i> Kotlin</li>
-                                <li><i class="fa-brands fa-java icon-red"></i> Java</li>
-                                <li><i class="fa-brands fa-android icon-green"></i> Android</li>
-                                <li><img class="tech-logo" src="https://upload.wikimedia.org/wikipedia/commons/7/79/Flutter_logo.svg" alt="Flutter"/> Flutter</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
             </div>
         </section>
 
-        <section class="stats-bar">
-            <div class="stat-item"><i class="fa-solid fa-briefcase"></i><div><div class="num">7+</div><div class="label">Years Experience</div></div></div>
-            <div class="stat-item"><i class="fa fa-shield"></i><div><div class="num">96.7%</div><div class="label">Crash-free Sessions</div></div></div>
-            <div class="stat-item"><i class="fa-solid fa-chart-line"></i><div><div class="num">83%</div><div class="label">Technical Debt Reduced</div></div></div>
-        </section>
+        </div></div>
+      </div>
+
+      <div class="stack-card" data-card="work">
+        <button class="stack-tab" type="button"><i class="fa-solid fa-star"></i> Featured Work</button>
+        <div class="stack-panel"><div class="stack-inner">
 
         <section id="work">
             <div class="section-head">
@@ -1142,6 +1617,13 @@
                 </div>
             </div>
         </section>
+
+        </div></div>
+      </div>
+
+      <div class="stack-card" data-card="exp">
+        <button class="stack-tab" type="button"><i class="fa-solid fa-briefcase"></i> Experience</button>
+        <div class="stack-panel"><div class="stack-inner">
 
         <section id="experience">
             <div class="section-head">
@@ -1266,6 +1748,13 @@
             </div>
         </section>
 
+        </div></div>
+      </div>
+
+      <div class="stack-card" data-card="edu">
+        <button class="stack-tab" type="button"><i class="fa-solid fa-graduation-cap"></i> Education</button>
+        <div class="stack-panel"><div class="stack-inner">
+
         <section id="education">
             <div class="section-head">
                 <h2>Education</h2>
@@ -1280,39 +1769,9 @@
             </div>
         </section>
 
-        <section id="library">
-            <div class="section-head">
-                <h2>Libraries</h2>
-            </div>
-            <div class="full-grid" id="library-grid"></div>
-            <div class="show-more-wrap">
-                <button class="show-more-btn" id="library-show-more">Load more libraries</button>
-            </div>
-        </section>
-
-        <section id="projects">
-            <div class="section-head">
-                <h2>All Projects</h2>
-                <span class="view-all">22 projects</span>
-            </div>
-            <div class="full-grid" id="projects-grid"></div>
-            <div class="show-more-wrap">
-                <button class="show-more-btn" id="projects-show-more">Show more projects</button>
-            </div>
-        </section>
-
-        <section id="activities">
-            <div class="section-head">
-                <h2>Voluntary Activities</h2>
-                <span class="view-all">8 activities</span>
-            </div>
-            <div class="full-grid" id="activities-grid"></div>
-            <div class="show-more-wrap">
-                <button class="show-more-btn" id="activities-show-more">Show more activities</button>
-            </div>
-        </section>
-
-    </main>
+        </div></div>
+      </div>
+    </div><!-- /card-stack -->
 
     <footer>
         <div class="wrap footer-inner">
@@ -1325,26 +1784,72 @@
         </div>
     </footer>
 
+    </div><!-- /split-left -->
+
+    <div class="split-right" id="split-right">
+        <div class="right-head">
+            <div class="right-head-top">
+                <div>
+                    <h2>Contribution <span id="right-head-section">Libraries</span></h2>
+                    <p>Projects, open-source libraries &amp; volunteer activities - click to open.</p>
+                </div>
+                <div class="right-head-toggles" aria-label="Section toggles">
+                    <button type="button" class="section-toggle is-active" data-section="library" title="Libraries">
+                        <img src="assets/toogle_active.png" alt="Libraries active" class="toggle-icon toggle-icon-active">
+                        <img src="assets/toggle_inactive.png" alt="Libraries inactive" class="toggle-icon toggle-icon-inactive">
+                    </button>
+                    <button type="button" class="section-toggle" data-section="projects" title="Projects">
+                        <img src="assets/toogle_active.png" alt="Projects active" class="toggle-icon toggle-icon-active">
+                        <img src="assets/toggle_inactive.png" alt="Projects inactive" class="toggle-icon toggle-icon-inactive">
+                    </button>
+                    <button type="button" class="section-toggle" data-section="activities" title="Voluntary">
+                        <img src="assets/toogle_active.png" alt="Voluntary active" class="toggle-icon toggle-icon-active">
+                        <img src="assets/toggle_inactive.png" alt="Voluntary inactive" class="toggle-icon toggle-icon-inactive">
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <section id="library">
+            <div class="section-head">
+                <h2>Libraries</h2>
+                <span class="view-all" id="library-count"></span>
+            </div>
+            <div class="shelf" id="library-grid"></div>
+        </section>
+
+        <section id="projects">
+            <div class="section-head">
+                <h2>All Projects</h2>
+                <span class="view-all" id="projects-count"></span>
+            </div>
+            <div class="shelf" id="projects-grid"></div>
+        </section>
+
+        <section id="activities">
+            <div class="section-head">
+                <h2>Voluntary Activities</h2>
+                <span class="view-all" id="activities-count"></span>
+            </div>
+            <div class="shelf" id="activities-grid"></div>
+        </section>
+
+    </div><!-- /split-right -->
+    </div><!-- /split -->
+
     <div class="image-modal" id="image-modal">
         <div class="image-modal-backdrop"></div>
         <div class="image-modal-content">
-            <button class="image-modal-close" id="image-modal-close" aria-label="Close">&times;</button>
+            <div class="modal-hint">Tap anywhere to close (✕)</div>
+            <img id="book-close-img" src="assets/book-close.png" alt="">
             <img id="image-modal-img" src="" alt="">
+            <div class="book-page book-page-left"></div>
+            <div class="book-page book-page-right"></div>
         </div>
     </div>
 
     <script>
         document.getElementById('footer-year').textContent = new Date().getFullYear();
-
-        const themeToggleBtn = document.getElementById('theme-toggle-btn');
-        const savedTheme = localStorage.getItem('theme') || 'light';
-        document.documentElement.setAttribute('data-theme', savedTheme);
-        themeToggleBtn.addEventListener('click', () => {
-            const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-            const next = current === 'dark' ? 'light' : 'dark';
-            document.documentElement.setAttribute('data-theme', next);
-            localStorage.setItem('theme', next);
-        });
 
         const navEl = document.querySelector('.nav');
         const NAV_FADE_DISTANCE = 200;
@@ -1356,122 +1861,6 @@
         window.addEventListener('scroll', updateNavOpacity, { passive: true });
         updateNavOpacity();
 
-        const heroTypingText = 'Building reliable mobile and web experiences, from architecture to production.';
-        const typingTextEl = document.getElementById('typing-text');
-        let typingIndex = 0;
-        let typingDeleting = false;
-        function typeHeroText() {
-            if (!typingDeleting) {
-                typingTextEl.textContent = heroTypingText.slice(0, typingIndex);
-                if (typingIndex < heroTypingText.length) {
-                    typingIndex++;
-                    setTimeout(typeHeroText, 35);
-                } else {
-                    typingDeleting = true;
-                    setTimeout(typeHeroText, 2000);
-                }
-            } else {
-                typingTextEl.textContent = heroTypingText.slice(0, typingIndex);
-                if (typingIndex > 0) {
-                    typingIndex--;
-                    setTimeout(typeHeroText, 18);
-                } else {
-                    typingDeleting = false;
-                    setTimeout(typeHeroText, 400);
-                }
-            }
-        }
-        typeHeroText();
-
-        const hour = new Date().getHours();
-        let greeting;
-        if (hour >= 5 && hour < 12) greeting = 'Good morning';
-        else if (hour >= 12 && hour < 18) greeting = 'Good afternoon';
-        else if (hour >= 18 && hour < 22) greeting = 'Good evening';
-        else greeting = 'Good night';
-        document.getElementById('phone-greeting').textContent = `${greeting}, Mikkel`;
-
-        function updatePhoneClock() {
-            const now = new Date();
-            const h = String(now.getHours()).padStart(2, '0');
-            const m = String(now.getMinutes()).padStart(2, '0');
-            document.getElementById('phone-clock').textContent = `${h}:${m}`;
-        }
-        updatePhoneClock();
-        setInterval(updatePhoneClock, 1000);
-
-        function cycleRows(selector) {
-            const rows = document.querySelectorAll(selector);
-            let step = 0;
-            setInterval(() => {
-                if (step < rows.length) {
-                    rows[step].classList.add('row-visible');
-                    step++;
-                } else {
-                    rows.forEach(row => row.classList.remove('row-visible'));
-                    step = 0;
-                }
-            }, 1000);
-        }
-        cycleRows('.mock-phone-row');
-        cycleRows('.mock-tech li');
-
-        function typeCodeBlock(selector, { lineTypeDuration = 1500, lineDelay = 120, loopDelay = 2000 } = {}) {
-            const container = document.querySelector(selector);
-            const originalLines = Array.from(container.children).map(line => line.cloneNode(true));
-            container.style.height = `${container.getBoundingClientRect().height}px`;
-            const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-
-            function buildTokens(lineEl) {
-                const tokens = [];
-                lineEl.childNodes.forEach(node => {
-                    if (node.nodeType === Node.TEXT_NODE) {
-                        for (const ch of node.textContent) tokens.push({ ch, cls: null });
-                    } else if (node.nodeType === Node.ELEMENT_NODE) {
-                        const cls = node.className;
-                        for (const ch of node.textContent) tokens.push({ ch, cls });
-                    }
-                });
-                return tokens;
-            }
-
-            async function typeOnce() {
-                container.innerHTML = '';
-                const cursor = document.createElement('span');
-                cursor.className = 'code-cursor';
-                cursor.textContent = '▋';
-
-                for (const originalLine of originalLines) {
-                    const lineDiv = document.createElement('div');
-                    container.appendChild(lineDiv);
-                    lineDiv.appendChild(cursor);
-
-                    const tokens = buildTokens(originalLine);
-                    const charDelay = Math.max(15, lineTypeDuration / Math.max(tokens.length, 1));
-                    let currentNode = null;
-                    let currentCls;
-                    for (const { ch, cls } of tokens) {
-                        if (cls !== currentCls || !currentNode) {
-                            currentNode = cls ? document.createElement('span') : document.createTextNode('');
-                            if (cls) currentNode.className = cls;
-                            lineDiv.insertBefore(currentNode, cursor);
-                            currentCls = cls;
-                        }
-                        currentNode.textContent += ch;
-                        await sleep(charDelay);
-                    }
-                    await sleep(lineDelay);
-                }
-                await sleep(loopDelay);
-            }
-
-            (async function loop() {
-                while (true) {
-                    await typeOnce();
-                }
-            })();
-        }
-        typeCodeBlock('#mock-code');
 
         const dataProjects = [
             ["KenakMental - Build Local-Language Instagram Profile Roasting Using Llama 3.1 (8b) (Ollama)", "https://raw.githubusercontent.com/mikkelofficial7/mikkelofficial7.github.io/refs/heads/main/22.png?raw=true", "A web-based Instagram Profile Roasting powered by FastAPI on the backend, Ollama running Llama 3.1:8b as the LLM engine, and a standard HTML/CSS/JS frontend. This is using a local-language (Bahasa Indonesia).", "https://github.com/mikkelofficial7/AI-Insta-Roast", "Python;HTML;CSS;JS;Llama 3.1 (8b)"],
@@ -1517,26 +1906,36 @@
             ["Android Compose EditText Keyboard", "A Jetpack Compose text field component with finer control over keyboard behavior, input actions, and focus handling on Android.", "https://github.com/mikkelofficial7/android-compose-edittext-keyboard", "Kotlin;Jetpack Compose;Android;Keyboard"]
         ];
 
-        function renderLibraryGrid(containerId, items, { collapseAfter } = {}) {
-            const container = document.getElementById(containerId);
-            container.innerHTML = items.map(([title, desc, link, tags], index) => {
-                const extraClass = (collapseAfter && index >= collapseAfter) ? ' hidden-item' : '';
-                return `
-                <div class="work-card${extraClass}" data-index="${index}">
-                    <div class="work-body">
-                        <div class="work-icon"><i class="fa fa-cube"></i></div>
-                        <h3>${title}</h3>
-                        <div class="work-tags project-tags">${tags.split(';').map(t => `<span>${t}</span>`).join('')}</div>
-                        <p>${desc}</p>
-                        <a class="work-link" href="${link}" target="_blank" rel="noopener noreferrer">View on GitHub <i class="fa fa-arrow-right"></i></a>
+        // A book = spine face (book.png) + front-cover face (book-front.png). Clicking
+        // flips it 3D from spine to front cover, with the content framed inside the cover.
+        function bookHtml(index, title, coverInner) {
+            const spineTitle = title.length > 30 ? title.slice(0, 30).trimEnd() + '…' : title;
+            return `
+                <div class="work-card book" data-index="${index}">
+                    <div class="book-3d">
+                        <div class="book-face book-spine"><span>${spineTitle}</span></div>
+                        <div class="book-face book-front">
+                            <div class="book-front-inner">${coverInner}</div>
+                        </div>
                     </div>
-                </div>
-            `;
-            }).join('');
+                </div>`;
         }
-        renderLibraryGrid('library-grid', dataLibrary, { collapseAfter: 3 });
 
-        function renderCardGrid(containerId, items, { withTags, collapseAfter } = {}) {
+        function renderLibraryGrid(containerId, items) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = items.map(([title, desc, link, tags], index) => bookHtml(index, title, `
+                <div class="work-body">
+                    <div class="work-icon"><i class="fa fa-cube"></i></div>
+                    <h3>${title}</h3>
+                    <div class="work-tags project-tags">${tags.split(';').map(t => `<span>${t}</span>`).join('')}</div>
+                    <p>${desc}</p>
+                    <a class="work-link" href="${link}" target="_blank" rel="noopener noreferrer">View on GitHub <i class="fa fa-arrow-right"></i></a>
+                    <button type="button" class="read-more-btn">Read more <i class="fa fa-book-open"></i></button>
+                </div>`)).join('');
+        }
+        renderLibraryGrid('library-grid', dataLibrary);
+
+        function renderCardGrid(containerId, items, { withTags } = {}) {
             const container = document.getElementById(containerId);
             container.innerHTML = items.map((item, index) => {
                 const [title, img, desc, link, tags] = item;
@@ -1546,125 +1945,181 @@
                 const linkHtml = link
                     ? `<a class="work-link" href="${link}" target="_blank" rel="noopener noreferrer">Visit page <i class="fa fa-arrow-right"></i></a>`
                     : '';
-                const extraClass = (collapseAfter && index >= collapseAfter) ? ' hidden-item' : '';
-                return `
-                    <div class="work-card${extraClass}" data-index="${index}">
-                        <div class="work-thumb" style="--thumb-bg:url('${img}')"><img src="${img}" alt="${title}"/></div>
-                        <div class="work-body">
-                            <h3>${title}</h3>
-                            ${tagsHtml}
-                            <p>${desc}</p>
-                            ${linkHtml}
-                        </div>
-                    </div>
-                `;
+                return bookHtml(index, title, `
+                    <div class="work-thumb" style="--thumb-bg:url('${img}')"><img src="${img}" alt="${title}"/></div>
+                    <div class="work-body">
+                        <h3>${title}</h3>
+                        ${tagsHtml}
+                        <p>${desc}</p>
+                        ${linkHtml}
+                        <button type="button" class="read-more-btn">Read more <i class="fa fa-book-open"></i></button>
+                    </div>`);
             }).join('');
         }
+        renderCardGrid('projects-grid', dataProjects, { withTags: true });
+        renderCardGrid('activities-grid', dataVoluntary, { withTags: false });
 
-        renderCardGrid('projects-grid', dataProjects, { withTags: true, collapseAfter: 6 });
-        renderCardGrid('activities-grid', dataVoluntary, { withTags: false, collapseAfter: 3 });
+        // Section counts shown as "n files"
+        document.getElementById('library-count').textContent = `${dataLibrary.length} files`;
+        document.getElementById('projects-count').textContent = `${dataProjects.length} files`;
+        document.getElementById('activities-count').textContent = `${dataVoluntary.length} files`;
 
-        // "Show more": reveal the hidden cards with the same grid-rise animation
-        function wireShowMore(buttonId, gridId) {
-            const btn = document.getElementById(buttonId);
-            if (!btn) return;
-            btn.addEventListener('click', () => {
-                const items = Array.from(document.querySelectorAll(`#${gridId} .hidden-item`));
-                items.forEach((el, i) => {
-                    el.classList.remove('hidden-item');
-                    el.classList.add('grid-rise');
-                    el.style.setProperty('--reveal-delay', `${(i % 3) * 90}ms`);
-                });
-                btn.remove();
-                // Flush the hidden (offset/transparent) state so they rise in instead of popping
-                void document.body.offsetWidth;
-                requestAnimationFrame(() => requestAnimationFrame(() => {
-                    items.forEach(el => el.classList.add('in-view'));
-                }));
+        // Bookshelf: click a spine to flip the book open to its front cover; click again
+        // (or another book) to flip back. Clicking the cover image / link keeps its behavior.
+        document.querySelectorAll('.shelf').forEach(shelf => {
+            shelf.addEventListener('click', (e) => {
+                const card = e.target.closest('.work-card');
+                if (!card || !shelf.contains(card)) return;
+                if (e.target.closest('.work-thumb, .work-link, .read-more-btn')) return;
+                const isOpen = card.classList.contains('book-open');
+                shelf.querySelectorAll('.book-open').forEach(c => c.classList.remove('book-open'));
+                if (!isOpen) {
+                    card.classList.add('book-open');
+                    // Center the opened book on screen (horizontally in the shelf,
+                    // vertically in the panel). Wait for the flip/expand to settle so it
+                    // centers the book's final size.
+                    setTimeout(() => {
+                        card.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+                    }, 380);
+                }
             });
-        }
-        wireShowMore('library-show-more', 'library-grid');
-        wireShowMore('projects-show-more', 'projects-grid');
-        wireShowMore('activities-show-more', 'activities-grid');
+        });
 
-        // Scroll-triggered focus-pull reveal
-        (function initScrollReveal() {
-            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (reduceMotion || !('IntersectionObserver' in window)) return;
+        // Right panel: swap the sticky header title + toggles to the section currently in view
+        (function initLibraryTitle() {
+            const titleEl = document.getElementById('right-head-section');
+            const headEl = document.querySelector('.right-head');
+            const panel = document.getElementById('split-right');
+            if (!titleEl || !headEl || !panel) return;
+            const sections = [
+                { el: document.getElementById('library'), title: 'Libraries', key: 'library' },
+                { el: document.getElementById('projects'), title: 'Projects', key: 'projects' },
+                { el: document.getElementById('activities'), title: 'Voluntaries', key: 'activities' },
+            ].filter(s => s.el);
+            const toggles = Array.from(document.querySelectorAll('.section-toggle'));
 
-            // Group selector -> stagger, and an optional reveal class (default 'reveal';
-            // card grids use the 'grid-rise' Webflow-style rise+scale). Reveal is one-time.
-            const groups = [
-                { sel: '.section-head', stagger: false },
-                { sel: '.section-sub', stagger: false },
-                { sel: '#work .work-card', stagger: true, cls: 'grid-rise' },
-                { sel: '.stats-bar .stat-item', stagger: true },
-                { sel: '.exp-group', stagger: true },
-                { sel: '.edu-card', stagger: false },
-                { sel: '#library-grid .work-card:not(.hidden-item)', stagger: true, cls: 'grid-rise' },
-                { sel: '#projects-grid .work-card:not(.hidden-item)', stagger: true, cls: 'grid-rise' },
-                { sel: '#activities-grid .work-card:not(.hidden-item)', stagger: true, cls: 'grid-rise' },
-            ];
-
-            // One-time reveal: fade in once when the element enters, then stop observing
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('in-view');
-                        observer.unobserve(entry.target);
-                    }
+            const DEFAULT_KEY = 'library';
+            const DEFAULT_TITLE = 'Libraries';
+            function setActiveToggle(key) {
+                toggles.forEach(btn => {
+                    const isActive = btn.getAttribute('data-section') === key;
+                    btn.classList.toggle('is-active', isActive);
+                    const imgActive = btn.querySelector('.toggle-icon-active');
+                    const imgInactive = btn.querySelector('.toggle-icon-inactive');
+                    if (imgActive) imgActive.alt = isActive ? `${btn.title} active` : `${btn.title}`;
+                    if (imgInactive) imgInactive.alt = isActive ? `${btn.title}` : `${btn.title} inactive`;
                 });
-            }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
-
-            groups.forEach(({ sel, stagger, cls }) => {
-                const els = Array.from(document.querySelectorAll(sel));
-                els.forEach((el, i) => {
-                    el.classList.add(cls || 'reveal');
-                    // Grid cards cascade per row (reset every 3) so later rows don't lag;
-                    // other groups use a simple capped stagger.
-                    if (stagger) {
-                        const step = cls === 'grid-rise' ? (i % 3) : Math.min(i, 6);
-                        el.style.setProperty('--reveal-delay', `${step * 90}ms`);
-                    }
-                    observer.observe(el);
-                });
-            });
-        })();
-
-        // Hero: spread left/right following scroll position. The text column drifts left,
-        // the device + cards drift right as the hero scrolls away, and it all returns
-        // (reverse) as you scroll back up — driven directly by scroll position.
-        (function initHeroSpread() {
-            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-            const hero = document.querySelector('.hero');
-            if (!hero) return;
-
-            // element -> horizontal distance (px) at full spread; sign sets the direction
-            const targets = [];
-            const leftCol = document.querySelector('.hero-grid > div:first-child');
-            const phone = document.querySelector('.hero-visual .mock-phone');
-            const stackItems = Array.from(document.querySelectorAll('.hero-visual .visual-stack > *'));
-            if (leftCol) targets.push({ el: leftCol, dx: -300 });
-            if (phone) targets.push({ el: phone, dx: 200 });
-            stackItems.forEach((el, i) => targets.push({ el, dx: 240 + i * 70 }));
-            if (!targets.length) return;
-            targets.forEach(t => { t.el.style.willChange = 'transform, opacity'; });
+            }
+            setActiveToggle(DEFAULT_KEY);
 
             let ticking = false;
             function update() {
                 ticking = false;
-                const rect = hero.getBoundingClientRect();
-                // 0 at rest (hero fully in view at top), 1 when scrolled a full hero-height away
-                const p = Math.min(Math.max(-rect.top / rect.height, 0), 1);
-                targets.forEach(({ el, dx }) => {
-                    el.style.transform = `translate3d(${(dx * p).toFixed(2)}px, 0, 0)`;
-                    el.style.opacity = (1 - p * 0.85).toFixed(3);
+                const headerBottom = headEl.getBoundingClientRect().bottom;
+                const style = getComputedStyle(panel);
+                const panelScrolls = style.overflowY === 'auto' || style.overflowY === 'scroll';
+                const atBottom = panelScrolls
+                    ? (panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 2)
+                    : (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2);
+                if (atBottom) {
+                    const last = sections[sections.length - 1];
+                    if (last) {
+                        if (titleEl.textContent !== last.title) titleEl.textContent = last.title;
+                        setActiveToggle(last.key);
+                        return;
+                    }
+                }
+                let current = null;
+                sections.forEach(s => {
+                    const top = s.el.getBoundingClientRect().top;
+                    if (top <= headerBottom) current = s;
                 });
+                const title = current ? current.title : DEFAULT_TITLE;
+                const key = current ? current.key : DEFAULT_KEY;
+                if (titleEl.textContent !== title) titleEl.textContent = title;
+                setActiveToggle(key);
             }
             function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
-            window.addEventListener('scroll', onScroll, { passive: true });
+            panel.addEventListener('scroll', onScroll, { passive: true });
+            window.addEventListener('scroll', onScroll, { passive: true }); // mobile (page scrolls)
             window.addEventListener('resize', onScroll);
+
+            toggles.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const key = btn.getAttribute('data-section');
+                    const target = sections.find(s => s.key === key);
+                    if (target && target.el) {
+                        const style = getComputedStyle(panel);
+                        const panelScrolls = style.overflowY === 'auto' || style.overflowY === 'scroll';
+                        const offset = headEl.getBoundingClientRect().height;
+                        if (panelScrolls) {
+                            const panelTop = panel.getBoundingClientRect().top;
+                            const elTop = target.el.getBoundingClientRect().top;
+                            const top = panel.scrollTop + (elTop - panelTop) - offset;
+                            panel.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+                        } else {
+                            const elTop = target.el.getBoundingClientRect().top + window.scrollY;
+                            const top = elTop - offset;
+                            window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+                        }
+                    }
+                });
+            });
+
             update();
+        })();
+
+        // Left-panel vertical card-stack picker (Overview / Featured Work / Experience /
+        // Education). One card is open at a time; default is the hero "Overview".
+        (function initCardStack() {
+            const stack = document.querySelector('.card-stack');
+            if (!stack) return;
+            // Accordion: animate each card's height between collapsed (CSS 72px) and
+            // its open height. Open height fits the content so nothing scrolls, while
+            // reserving the tab inset (76px top) and an 8% bottom threshold so content
+            // clears the folder's fold line. Solving panel = card*0.92 - 76 = content:
+            //   card = (content + 76) / 0.92     (matches .stack-panel inset 76px .. 8% ..)
+            function openHeight(card) {
+                const inner = card.querySelector('.stack-inner');
+                const content = inner ? inner.scrollHeight : 0;
+                return Math.round((content + 76) / 0.92);
+            }
+            function collapse(card) { card.style.height = ''; card.classList.remove('is-active'); }
+            function expand(card) {
+                card.classList.add('is-active');
+                card.style.height = openHeight(card) + 'px';
+            }
+            function activate(card) {
+                if (!card || card.classList.contains('is-active')) return;
+                stack.querySelectorAll('.stack-card.is-active').forEach(collapse);
+                expand(card);
+            }
+            stack.addEventListener('click', (e) => {
+                const card = e.target.closest('.stack-card');
+                if (!card || !stack.contains(card)) return;
+                if (card.classList.contains('is-active')) {
+                    // Open folder: clicking inside its content does nothing, but clicking
+                    // the folder tab/border (outside the inner panel) collapses it.
+                    if (e.target.closest('.stack-inner')) return;
+                    collapse(card);
+                } else {
+                    stack.querySelectorAll('.stack-card.is-active').forEach(collapse);
+                    expand(card);
+                }
+            });
+            // Keep the open folder's height proportional on resize
+            window.addEventListener('resize', () => {
+                const open = stack.querySelector('.stack-card.is-active');
+                if (open) open.style.height = openHeight(open) + 'px';
+            });
+            // Nav links open the matching card
+            const navMap = { '#about': 'hero', '#work': 'work', '#experience': 'exp', '#education': 'edu' };
+            document.querySelectorAll('.nav-links a').forEach(a => {
+                const key = navMap[a.getAttribute('href')];
+                if (key) a.addEventListener('click', () => activate(stack.querySelector(`[data-card="${key}"]`)));
+            });
+            // Open the Overview folder by default
+            expand(stack.querySelector('[data-card="hero"]'));
         })();
 
         // Scrollspy: highlight the nav tab for the section currently in view
@@ -1703,6 +2158,7 @@
 
         const imageModal = document.getElementById('image-modal');
         const imageModalImg = document.getElementById('image-modal-img');
+        const bookCloseImg = document.getElementById('book-close-img');
         const reduceMotionImg = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let originEl = null;      // the thumbnail that was clicked (zoom source/target)
         let closeTimer = null;
@@ -1758,59 +2214,50 @@
             startAutoSpin();
         }
 
-        function openImageModal(thumbImg) {
+        // The open book "unfolds" from the thin closed book (book-close.png): the open
+        // book scales out from the spine (scaleX 0.1 -> 1) while the closed book fades
+        // out, then the content panels fade in. Closing reverses the fold.
+        function openImageModal(src, origin) {
             clearTimeout(closeTimer);
-            originEl = thumbImg;
-            rotationActive = false;
-            stopAutoSpin();
-            imageModalImg.src = thumbImg.src;
-            imageModalImg.alt = thumbImg.alt || '';
-            imageModal.classList.remove('closing');
+            originEl = origin;
+            imageModalImg.src = src;
+            imageModalImg.alt = '';
+            imageModal.classList.remove('closing', 'pages-shown');
             imageModal.classList.add('active');
             document.body.style.overflow = 'hidden';
-            imageModalImg.style.transformOrigin = 'top left';
+            imageModalImg.style.transformOrigin = 'center center';
 
             if (reduceMotionImg) {
+                bookCloseImg.style.opacity = '0';
+                imageModalImg.style.transition = 'none';
                 imageModalImg.style.transform = 'none';
+                imageModalImg.style.opacity = '1';
+                imageModal.classList.add('pages-shown');
                 return;
             }
-            // FLIP zoom-in: measure full size, start collapsed on the thumbnail, animate out.
-            const play = () => {
-                imageModalImg.classList.remove('zooming', 'resetting');
-                imageModalImg.style.transform = 'none';
-                const fullRect = imageModalImg.getBoundingClientRect();
-                const thumbRect = originEl.getBoundingClientRect(); // after scroll-lock
-                imageModalImg.style.transform = invertTransform(fullRect, thumbRect);
-                void imageModalImg.offsetWidth; // flush the collapsed state
-                imageModalImg.classList.add('zooming');
-                imageModalImg.style.transform = 'translate(0px, 0px) scale(1, 1)';
-                // When the zoom-in settles, switch on the 3D rotation
-                clearTimeout(closeTimer);
-                closeTimer = setTimeout(enableRotation, 470);
-            };
-            if (imageModalImg.complete && imageModalImg.naturalWidth) {
-                requestAnimationFrame(play);
-            } else {
-                imageModalImg.addEventListener('load', () => requestAnimationFrame(play), { once: true });
-            }
-        }
-
-        function runZoomOut() {
-            imageModalImg.classList.remove('resetting');
-            imageModalImg.style.transformOrigin = 'top left';
-            const fullRect = imageModalImg.getBoundingClientRect();
-            const thumbRect = originEl.getBoundingClientRect();
-            imageModal.classList.add('closing');     // fade the backdrop out meanwhile
-            imageModalImg.classList.add('zooming');
-            imageModalImg.style.transform = invertTransform(fullRect, thumbRect);
-            closeTimer = setTimeout(finishClose, 480);
+            // Collapsed start: closed book visible, open book thin + hidden.
+            bookCloseImg.style.transition = 'none';
+            bookCloseImg.style.opacity = '1';
+            imageModalImg.style.transition = 'none';
+            imageModalImg.style.transform = 'scaleX(0.1)';
+            imageModalImg.style.opacity = '0';
+            void imageModalImg.offsetWidth;   // flush the collapsed state
+            // Unfold.
+            bookCloseImg.style.transition = 'opacity .4s ease';
+            bookCloseImg.style.opacity = '0';
+            imageModalImg.style.transition = 'transform .55s cubic-bezier(.22,1,.36,1), opacity .4s ease';
+            imageModalImg.style.transform = 'scaleX(1)';
+            imageModalImg.style.opacity = '1';
+            closeTimer = setTimeout(() => imageModal.classList.add('pages-shown'), 420);
         }
 
         function finishClose() {
-            imageModal.classList.remove('active', 'closing');
-            imageModalImg.classList.remove('zooming', 'resetting', 'rotating');
+            imageModal.classList.remove('active', 'closing', 'pages-shown');
+            imageModalImg.style.transition = 'none';
             imageModalImg.style.transform = 'none';
-            imageModalImg.style.transformOrigin = 'top left';
+            imageModalImg.style.opacity = '1';
+            bookCloseImg.style.transition = 'none';
+            bookCloseImg.style.opacity = '0';
             document.body.style.overflow = '';
             originEl = null;
         }
@@ -1818,22 +2265,16 @@
         function closeImageModal() {
             if (!imageModal.classList.contains('active')) return;
             clearTimeout(closeTimer);
-
-            if (reduceMotionImg || !originEl) { finishClose(); return; }
-
-            if (rotationActive) {
-                // Smoothly reset the 3D rotation to flat/default, THEN zoom out
-                rotationActive = false;
-                dragging = false;
-                stopAutoSpin();
-                imageModalImg.classList.remove('rotating');
-                imageModalImg.classList.add('resetting');
-                rotX = 0; rotY = 0;
-                applyRotation();
-                closeTimer = setTimeout(runZoomOut, 360); // after the reset settles
-            } else {
-                runZoomOut();
-            }
+            if (reduceMotionImg) { finishClose(); return; }
+            imageModal.classList.remove('pages-shown');   // panels fade out
+            imageModal.classList.add('closing');          // backdrop fades
+            // Fold: open book collapses to the spine + fades, closed book fades in.
+            bookCloseImg.style.transition = 'opacity .35s ease .1s';
+            bookCloseImg.style.opacity = '1';
+            imageModalImg.style.transition = 'transform .45s cubic-bezier(.4,0,.6,1), opacity .35s ease .12s';
+            imageModalImg.style.transform = 'scaleX(0.1)';
+            imageModalImg.style.opacity = '0';
+            closeTimer = setTimeout(finishClose, 480);
         }
 
         // Drag to rotate (only while rotation is active, i.e. after zoom-in)
@@ -1863,13 +2304,62 @@
         imageModalImg.addEventListener('pointerup', endDrag);
         imageModalImg.addEventListener('pointercancel', endDrag);
 
+        // Image thumbnails are not clickable. "Read more" opens the book-open image:
+        // left page = the item's content, right page = its image (if any).
+        const bookPageLeft = document.querySelector('.book-page-left');
+        const bookPageRight = document.querySelector('.book-page-right');
         document.addEventListener('click', (e) => {
-            const target = e.target.closest('#projects-grid .work-thumb img, #activities-grid .work-thumb img');
-            if (target) openImageModal(target);
+            const rm = e.target.closest('.read-more-btn');
+            if (!rm) return;
+            e.preventDefault();
+            const inner = rm.closest('.book-front-inner');
+            const body = inner.querySelector('.work-body').cloneNode(true);
+            body.querySelectorAll('.read-more-btn').forEach(b => b.remove());
+            bookPageLeft.innerHTML = body.innerHTML;
+            const thumb = inner.querySelector('.work-thumb img');
+            bookPageRight.innerHTML = thumb ? `<img src="${thumb.getAttribute('src')}" alt="">` : '';
+            resetRightZoom();
+            openImageModal('assets/book-open.png', rm);
         });
 
-        document.getElementById('image-modal-close').addEventListener('click', closeImageModal);
+        // Zoom in/out (wheel) and pan (drag) the right-panel image, clipped to the panel.
+        let rScale = 1, rPanX = 0, rPanY = 0, rDragging = false, rStartX = 0, rStartY = 0;
+        function applyRightTransform() {
+            const img = bookPageRight.querySelector('img');
+            if (img) img.style.transform = `translate(${rPanX}px, ${rPanY}px) scale(${rScale})`;
+            bookPageRight.classList.toggle('zoomed', rScale > 1);
+        }
+        function resetRightZoom() { rScale = 1; rPanX = 0; rPanY = 0; rDragging = false; applyRightTransform(); }
+        bookPageRight.addEventListener('wheel', (e) => {
+            if (!bookPageRight.querySelector('img')) return;
+            e.preventDefault();
+            rScale = Math.max(1, Math.min(5, rScale + (e.deltaY < 0 ? 0.25 : -0.25)));
+            if (rScale === 1) { rPanX = 0; rPanY = 0; }
+            applyRightTransform();
+        }, { passive: false });
+        bookPageRight.addEventListener('pointerdown', (e) => {
+            if (rScale <= 1 || !bookPageRight.querySelector('img')) return;
+            rDragging = true; rStartX = e.clientX - rPanX; rStartY = e.clientY - rPanY;
+            bookPageRight.classList.add('panning');
+            bookPageRight.setPointerCapture(e.pointerId);
+        });
+        bookPageRight.addEventListener('pointermove', (e) => {
+            if (!rDragging) return;
+            rPanX = e.clientX - rStartX; rPanY = e.clientY - rStartY;
+            applyRightTransform();
+        });
+        function endRightPan() { rDragging = false; bookPageRight.classList.remove('panning'); }
+        bookPageRight.addEventListener('pointerup', endRightPan);
+        bookPageRight.addEventListener('pointercancel', endRightPan);
+        // double-click toggles zoom
+        bookPageRight.addEventListener('dblclick', () => {
+            if (!bookPageRight.querySelector('img')) return;
+            rScale = rScale > 1 ? 1 : 2.5; rPanX = 0; rPanY = 0; applyRightTransform();
+        });
+
+        // No X button — tap the backdrop or the book to close.
         document.querySelector('.image-modal-backdrop').addEventListener('click', closeImageModal);
+        imageModalImg.addEventListener('click', closeImageModal);
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') closeImageModal();
         });
