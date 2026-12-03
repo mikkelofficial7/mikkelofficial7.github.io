@@ -26,7 +26,7 @@
             --ink-soft: #475569;
             --ink-faint: #94a3b8;
             --line: #e6e9f0;
-            --surface: #ffffff;
+            --surface: #241a12;
             --surface-soft: #f6f8fc;
             --nav-bg-rgb: 255,255,255;
             --radius: 14px;
@@ -1287,15 +1287,17 @@
            ============================================================ */
         body { height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
         .nav { flex: 0 0 auto; }
-        .split { flex: 1 1 auto; display: flex; min-height: 0; }
+        .split { flex: 1 1 auto; display: flex; align-items: flex-start; min-height: 0; }
         .split-left {
-            height: 100%;
+            height: auto;
+            max-height: 100%;
             overflow-y: auto;
             overflow-x: hidden;
             min-height: 0;
         }
         .split-right {
-            height: 100%;
+            height: auto;
+            max-height: 100%;
             overflow-y: auto;
             overflow-x: hidden;
             min-height: 0;
@@ -1532,8 +1534,12 @@
             align-items: center;
             padding-left: 60px;
             padding-right: 18px;
-            pointer-events: none;
+            pointer-events: auto;
+            cursor: pointer;
+            transform-origin: left center;
+            transition: transform .2s ease;
         }
+        .stack-tag:hover { transform: scale(1.015); }
         .stack-tag-text {
             font-family: Georgia, "Times New Roman", serif;
             font-size: 0.95rem;
@@ -2146,15 +2152,11 @@
             stack.addEventListener('click', (e) => {
                 const card = e.target.closest('.stack-card');
                 if (!card || !stack.contains(card)) return;
-                if (card.classList.contains('is-active')) {
-                    // Open folder: clicking inside its content does nothing, but clicking
-                    // the folder tab/border (outside the inner panel) collapses it.
-                    if (e.target.closest('.stack-inner')) return;
-                    collapse(card);
-                } else {
-                    stack.querySelectorAll('.stack-card.is-active').forEach(collapse);
-                    expand(card);
-                }
+                // The active folder stays expanded; clicking it again does nothing.
+                // Only opening a different folder collapses the current one.
+                if (card.classList.contains('is-active')) return;
+                stack.querySelectorAll('.stack-card.is-active').forEach(collapse);
+                expand(card);
             });
             // Keep the open folder's height proportional on resize
             window.addEventListener('resize', () => {
