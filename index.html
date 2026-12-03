@@ -492,6 +492,8 @@
             flex-wrap: wrap;
             gap: 8px 16px;
             margin-bottom: 28px;
+            margin-left: 0;
+            padding-left: 8px;
         }
         .section-head h2 { font-size: 1.7rem; margin: 0; font-weight: 800; }
         .section-head .view-all { font-size: 14px; font-weight: 600; color: var(--accent); white-space: nowrap; }
@@ -1372,7 +1374,7 @@
         #right-head-section:not(:empty)::before { content: "· "; color: #c7ac82; font-weight: 400; }
         .right-head p { margin: 6px 0 0; font-size: 13.5px; color: #c7ac82; }
         .split-right section { padding: 18px 0 2px; }
-        .split-right .section-head { padding: 0 30px; margin-bottom: 4px; }
+        .split-right .section-head { padding: 0 8px; margin-bottom: 4px; }
         .split-right .section-head h2 { color: #f3e4bf; font-size: 1.2rem; }
         .split-right .section-head .view-all { color: #c7ac82; }
         .split-right .shelf { padding: 10px 24px 8px; }
@@ -1499,27 +1501,29 @@
 
         /* Folder title: left-aligned, anchored to the top tab band so it stays
            visible (on the folder tab) when the folder is expanded. */
+        /* Folder title as a wooden hang-tag (file_tag.png); text sits on the plaque,
+           left padding clears the rope. Stays at the folder's top when expanded. */
         .stack-tab {
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 72px;
-            display: flex;
+            left: 6%;
+            z-index: 80;
+            display: inline-flex;
             align-items: center;
-            justify-content: flex-start;
-            gap: 10px;
-            padding: 0 0 0 8%;   /* %-based so the title tracks the folder image's left edge as it scales */
-            background: transparent;
+            gap: 8px;
+            min-height: 65px;
+            padding: 8px 24px 10px 60px;   /* left padding keeps text off the rope */
+            background: url('assets/file_tag.png') left center no-repeat;
+            background-size: 100%;
             border: 0;
             font-family: Georgia, "Times New Roman", serif;
-            font-size: 1.05rem;
+            font-size: 0.95rem;
             font-weight: 700;
-            color: #5a4324;
+            color: #f3e4bf;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.55);
             white-space: nowrap;
             cursor: pointer;
         }
-        .stack-tab i { color: #8a2a38; }
+        .stack-tab i { color: #e0b762; }
 
         /* Open folder content — inset to sit INSIDE the folder body,
            clear of the tab (top) and the folder edges/fold. */
@@ -1594,7 +1598,7 @@
 
     <div class="card-stack wrap">
       <div class="stack-card" data-card="hero">
-        <button class="stack-tab" type="button"><i class="fa-regular fa-id-card"></i> Overview</button>
+        <button class="stack-tab" type="button">Overview</button>
         <div class="stack-panel"><div class="stack-inner">
 
         <section class="hero" id="about">
@@ -1625,12 +1629,12 @@
       </div>
 
       <div class="stack-card" data-card="work">
-        <button class="stack-tab" type="button"><i class="fa-solid fa-star"></i> Featured Work</button>
+        <button class="stack-tab" type="button">Featured</button>
         <div class="stack-panel"><div class="stack-inner">
 
         <section id="work">
             <div class="section-head">
-                <h2>Featured works</h2>
+                <h2>Featured</h2>
                 <a class="view-all" href="#projects">View all projects <i class="fa fa-arrow-right"></i></a>
             </div>
             <div class="work-grid">
@@ -1671,7 +1675,7 @@
       </div>
 
       <div class="stack-card" data-card="exp">
-        <button class="stack-tab" type="button"><i class="fa-solid fa-briefcase"></i> Experience</button>
+        <button class="stack-tab" type="button">Experience</button>
         <div class="stack-panel"><div class="stack-inner">
 
         <section id="experience">
@@ -1801,7 +1805,7 @@
       </div>
 
       <div class="stack-card" data-card="edu">
-        <button class="stack-tab" type="button"><i class="fa-solid fa-graduation-cap"></i> Education</button>
+        <button class="stack-tab" type="button">Education</button>
         <div class="stack-panel"><div class="stack-inner">
 
         <section id="education">
