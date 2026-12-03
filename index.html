@@ -1452,7 +1452,7 @@
             margin-top: -16px;            /* overlap: each folder covers the bottom of the one behind it */
             border: none;
             border-radius: 12px 12px 6px 6px;
-            overflow: hidden;
+            overflow: visible;
             cursor: pointer;
             transition: height .5s cubic-bezier(.3, .9, .3, 1);
             animation: deal-in .5s cubic-bezier(.3, .9, .3, 1) backwards;
@@ -1465,6 +1465,7 @@
             content: "";
             position: absolute;
             inset: 0;
+            border-radius: 10px 10px 0 0;
             /* per-folder color at 0.2 opacity (--fc) washed over the folder paper */
             background:
                 linear-gradient(var(--fc, transparent), var(--fc, transparent)),
@@ -1492,6 +1493,7 @@
         /* Open folder swaps to the full folder image (keeps its per-folder color);
            over-scale crops folders.png's transparent margins so no tan gap at corners. */
         .stack-card.is-active::before {
+            border-radius: 10px 10px 0 0;
             background:
                 linear-gradient(var(--fc, transparent), var(--fc, transparent)),
                 url('assets/folders.png') center bottom / 113% 104% no-repeat;
@@ -1501,38 +1503,35 @@
 
         /* Folder title: left-aligned, anchored to the top tab band so it stays
            visible (on the folder tab) when the folder is expanded. */
-        /* Folder title as a wooden hang-tag (file_tag.png); text sits on the plaque,
-           left padding clears the rope. Stays at the folder's top when expanded. */
-        .stack-tab {
+        /* Folder title as a wooden hang-tag (file_tag.png); rope not cut because tag is a sibling above panel */
+        .stack-tag {
             position: absolute;
+            top: -18px;
             left: 6%;
             z-index: 80;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            min-height: 65px;
-            padding: 8px 24px 10px 60px;   /* left padding keeps text off the rope */
+            height: 56px;
+            width: 240px;
             background: url('assets/file_tag.png') left center no-repeat;
-            background-size: 100%;
-            border: 0;
+            background-size: 70%;
+            display: flex;
+            align-items: center;
+            padding-left: 60px;
+            padding-right: 18px;
+            pointer-events: none;
+        }
+        .stack-tag-text {
             font-family: Georgia, "Times New Roman", serif;
             font-size: 0.95rem;
             font-weight: 700;
             color: #f3e4bf;
             text-shadow: 0 1px 2px rgba(0,0,0,0.55);
             white-space: nowrap;
-            cursor: pointer;
         }
-        .stack-tab i { color: #e0b762; }
 
-        /* Open folder content — inset to sit INSIDE the folder body,
-           clear of the tab (top) and the folder edges/fold. */
+        /* Open folder content — inset to sit INSIDE the folder body */
         .stack-panel {
             position: absolute;
-            /* left/right equalised to the visible folder body (folders.png has a
-               touch more transparent padding on the right than the left) */
-            /* bottom 8% keeps content clear of the folder's fold line (~5% up) */
-            inset: 76px 8.2% 8% 7.4%;
+            inset: 62px 8.2% 8% 7.4%;
             opacity: 0;
             display: block;
             pointer-events: none;
@@ -1598,9 +1597,8 @@
 
     <div class="card-stack wrap">
       <div class="stack-card" data-card="hero">
-        <button class="stack-tab" type="button">Overview</button>
+        <div class="stack-tag"><span class="stack-tag-text">Overview</span></div>
         <div class="stack-panel"><div class="stack-inner">
-
         <section class="hero" id="about">
             <div class="hero-grid">
                 <div>
@@ -1629,9 +1627,8 @@
       </div>
 
       <div class="stack-card" data-card="work">
-        <button class="stack-tab" type="button">Featured</button>
+        <div class="stack-tag"><span class="stack-tag-text">Featured</span></div>
         <div class="stack-panel"><div class="stack-inner">
-
         <section id="work">
             <div class="section-head">
                 <h2>Featured</h2>
@@ -1675,7 +1672,7 @@
       </div>
 
       <div class="stack-card" data-card="exp">
-        <button class="stack-tab" type="button">Experience</button>
+        <div class="stack-tag"><span class="stack-tag-text">Experience</span></div>
         <div class="stack-panel"><div class="stack-inner">
 
         <section id="experience">
@@ -1805,7 +1802,7 @@
       </div>
 
       <div class="stack-card" data-card="edu">
-        <button class="stack-tab" type="button">Education</button>
+        <div class="stack-tag"><span class="stack-tag-text">Education</span></div>
         <div class="stack-panel"><div class="stack-inner">
 
         <section id="education">
