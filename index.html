@@ -617,16 +617,12 @@
         /* Library */
         #library-grid .work-card { padding: 0; }
         #library-grid .work-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 10px;
-            background: var(--surface-soft);
-            color: var(--accent);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-            margin-bottom: 14px;
+            width: 100%;
+            height: 150px;
+            border-radius: 6px;
+            overflow: hidden;
+            display: block;
+            margin-bottom: 10px;
         }
         #library-grid .work-body { padding: 20px; }
 
@@ -872,8 +868,31 @@
         .book-page-left  { left: 13.5%; width: 32%; padding: 22px 24px; overflow-y: auto; overscroll-behavior: contain; position: absolute; }
         .book-page-right { left: 54.5%; width: 32%; padding: 14px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
         .book-page-right:empty { display: none; }
+        .book-page-right .popup-icon-box {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.55);
+            border: 1px solid rgba(0,0,0,0.12);
+            border-radius: 8px;
+        }
+        .book-page-right .popup-icon-box .work-icon {
+            font-size: 64px;
+            color: #6b1f2e;
+            margin: 0;
+        }
+        .book-page-right .popup-icon-box img.library-icon-img {
+            max-width: 100%;
+            max-height: 100%;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
         .book-page-right img {
-            max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 4px;
+            max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: contain; border-radius: 4px;
             transform-origin: center center;
             will-change: transform;
             cursor: zoom-in;
@@ -1193,8 +1212,14 @@
         .shelf .work-card.book-open .book-front-inner { opacity: 1; }
         .shelf .work-body { padding: 0; }
         /* Compact the cover content so it fits the cover without scrolling */
-        .shelf .work-thumb { height: 150px; border-radius: 6px; margin-bottom: 10px; }
-        .shelf .work-icon { margin-bottom: 10px; }
+        /* All item images in the right-panel books share one size + behaviour
+           (follows the project thumbnail: 150px tall, full width, object-fit cover) */
+        .shelf .work-thumb,
+        .shelf .work-icon { height: 150px; border-radius: 6px; margin-bottom: 10px; width: 100%; max-width: 100%; overflow: hidden; display: block; color: #fff; }
+        .shelf .work-thumb img,
+        .shelf .work-icon img,
+        .shelf .book-front-inner .work-icon img { width: 100% !important; max-width: 100% !important; height: 100% !important; max-height: none; object-fit: cover; display: block; }
+        .book-page-right .popup-icon-box img.library-icon-img { width: 100%; max-width: 100%; height: auto; max-height: 100%; object-fit: contain; display: block; }
         .shelf .work-body h3 {
             font-size: 15px; line-height: 1.25; margin: 0 0 8px;
             display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
@@ -1214,7 +1239,7 @@
         html[data-theme="dark"] .shelf .book-front-inner,
         html[data-theme="dark"] .shelf .book-front-inner h3,
         html[data-theme="dark"] .shelf .book-front-inner p,
-        html[data-theme="dark"] .shelf .book-front-inner .work-icon,
+
         html[data-theme="dark"] .shelf .book-front-inner .work-link,
         html[data-theme="dark"] .shelf .book-front-inner .read-more-btn {
             color: #fff;
@@ -1223,6 +1248,30 @@
         html[data-theme="dark"] .shelf .book-front-inner .read-more-btn {
             color: #000;
         }
+        /* Cover action buttons: "View on GitHub"/"Visit page" styled like "Read more",
+           both full parent width (View/Visit sits above Read more). */
+        .shelf .book-front-inner .work-link,
+        .shelf .book-front-inner .read-more-btn,
+        html[data-theme="dark"] .shelf .book-front-inner .work-link,
+        html[data-theme="dark"] .shelf .book-front-inner .read-more-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            width: 100%;
+            box-sizing: border-box;
+            margin-top: 8px;
+            padding: 9px 16px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #000;
+            background: #F2F2EB;
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+        .shelf .book-front-inner .work-link:hover,
+        .shelf .book-front-inner .read-more-btn:hover { background: #e6e6dc; text-decoration: none; }
         @media (prefers-reduced-motion: reduce) {
             .shelf .work-card,
             .book-3d,
@@ -1925,7 +1974,7 @@
             const container = document.getElementById(containerId);
             container.innerHTML = items.map(([title, desc, link, tags], index) => bookHtml(index, title, `
                 <div class="work-body">
-                    <div class="work-icon"><i class="fa fa-cube"></i></div>
+                    <div class="work-icon"><img src="assets/icon_library.png" alt="" class="library-icon-img"></div>
                     <h3>${title}</h3>
                     <div class="work-tags project-tags">${tags.split(';').map(t => `<span>${t}</span>`).join('')}</div>
                     <p>${desc}</p>
@@ -2226,6 +2275,10 @@
             imageModal.classList.add('active');
             document.body.style.overflow = 'hidden';
             imageModalImg.style.transformOrigin = 'center center';
+            // Match the closed book's height to the open book's rendered height
+            // (open book is 1536x1024 = 1.5:1, constrained by max-width 90vw / max-height 85vh).
+            const openBookH = Math.min(window.innerHeight * 0.85, (window.innerWidth * 0.90) / (1536 / 1024));
+            bookCloseImg.style.height = openBookH + 'px';
 
             if (reduceMotionImg) {
                 bookCloseImg.style.opacity = '0';
@@ -2314,10 +2367,17 @@
             e.preventDefault();
             const inner = rm.closest('.book-front-inner');
             const body = inner.querySelector('.work-body').cloneNode(true);
-            body.querySelectorAll('.read-more-btn').forEach(b => b.remove());
+            body.querySelectorAll('.read-more-btn, .work-icon').forEach(b => b.remove());
+            const iconEl = inner.querySelector('.work-icon');
             bookPageLeft.innerHTML = body.innerHTML;
             const thumb = inner.querySelector('.work-thumb img');
-            bookPageRight.innerHTML = thumb ? `<img src="${thumb.getAttribute('src')}" alt="">` : '';
+            if (thumb) {
+                bookPageRight.innerHTML = `<img src="${thumb.getAttribute('src')}" alt="">`;
+            } else if (iconEl) {
+                bookPageRight.innerHTML = `<div class="popup-icon-box">${iconEl.outerHTML}</div>`;
+            } else {
+                bookPageRight.innerHTML = '';
+            }
             resetRightZoom();
             openImageModal('assets/book-open.png', rm);
         });
