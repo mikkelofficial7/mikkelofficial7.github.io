@@ -1290,13 +1290,15 @@
         .split-left { flex: 1 1 54%; display: flex; flex-direction: column; }
         /* keep footer at the bottom of the left panel, fixed 45px tall */
         .split-left > footer {
-            margin-top: auto;
-            margin-bottom: 30px;
             flex: 0 0 45px;
             height: 45px;
             padding: 0;
             display: flex;
             align-items: center;
+            position: sticky;
+            bottom: 0;
+            z-index: 10;
+            background: #241a12;
         }
         .split-left > footer .footer-inner { width: 100%; }
         .split-right {
@@ -1631,7 +1633,6 @@
         <div class="stack-panel"><div class="stack-inner">
         <section id="work">
             <div class="section-head">
-                <h2>Featured</h2>
                 <a class="view-all" href="#projects">View all projects <i class="fa fa-arrow-right"></i></a>
             </div>
             <div class="work-grid">
@@ -1677,7 +1678,6 @@
 
         <section id="experience">
             <div class="section-head">
-                <h2>Experiences</h2>
                 <a class="view-all" href="https://www.linkedin.com/in/mikkel-septiano/" target="_blank" rel="noopener noreferrer">View full experience <i class="fa fa-arrow-right"></i></a>
             </div>
             <div class="timeline">
@@ -1807,7 +1807,6 @@
 
         <section id="education">
             <div class="section-head">
-                <h2>Education</h2>
             </div>
             <div class="edu-card">
                 <img src="https://media.licdn.com/dms/image/v2/C560BAQEgbd5OzMWZvQ/company-logo_200_200/company-logo_200_200/0/1659583922081?e=2147483647&v=beta&t=VW9RgWH3_ekmzJWfLe5yY3rZM2QNTD2JYpnVnfAicy4" alt="Kwik Kian Gie" />
