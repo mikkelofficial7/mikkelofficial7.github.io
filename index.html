@@ -1822,14 +1822,6 @@
       </div>
     </div><!-- /card-stack -->
 
-    <footer>
-        <div class="wrap footer-inner">
-            <div><span id="footer-year"/></div>
-            <div class="footer-social">
-            </div>
-        </div>
-    </footer>
-
     </div><!-- /split-left -->
 
     <div class="split-right" id="split-right">
@@ -1895,14 +1887,12 @@
     </div>
 
     <script>
-        document.getElementById('footer-year').textContent = new Date().getFullYear();
-
         const navEl = document.querySelector('.nav');
         const NAV_FADE_DISTANCE = 200;
         function updateNavOpacity() {
             const progress = Math.min(window.scrollY / NAV_FADE_DISTANCE, 1);
             const opacity = 1 - progress * 0.5;
-            navEl.style.setProperty('--nav-bg-opacity', opacity);
+            if (navEl) navEl.style.setProperty('--nav-bg-opacity', opacity);
         }
         window.addEventListener('scroll', updateNavOpacity, { passive: true });
         updateNavOpacity();
