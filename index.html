@@ -1519,6 +1519,15 @@
         .split-right .section-head h2 { color: #f3e4bf; font-size: 1.2rem; display: flex; align-items: center; gap: 3px; }
         .section-stamp { width: 30px; height: 30px; object-fit: contain; flex-shrink: 0; }
         .split-right .section-head .view-all { color: #c7ac82; }
+        .split-right .section-head h2 .view-all {
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-left: 10px;
+            background: #8B4513;
+            color: #fff;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
         .split-right .shelf { padding: 10px 24px 8px; }
         .split-right::-webkit-scrollbar { width: 10px; }
         .split-right::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 6px; }
@@ -2154,24 +2163,21 @@
 
         <section id="library">
             <div class="section-head">
-                <h2><img class="section-stamp" src="assets/wax-stamp.png" alt="">Libraries</h2>
-                <span class="view-all" id="library-count"></span>
+                <h2><img class="section-stamp" src="assets/wax-stamp.png" alt="">Libraries <span class="view-all" id="library-count"></span></h2>
             </div>
             <div class="shelf" id="library-grid"></div>
         </section>
 
         <section id="projects">
             <div class="section-head">
-                <h2><img class="section-stamp" src="assets/wax-stamp.png" alt="">Projects</h2>
-                <span class="view-all" id="projects-count"></span>
+                <h2><img class="section-stamp" src="assets/wax-stamp.png" alt="">Projects <span class="view-all" id="projects-count"></span></h2>
             </div>
             <div class="shelf" id="projects-grid"></div>
         </section>
 
         <section id="activities">
             <div class="section-head">
-                <h2><img class="section-stamp" src="assets/wax-stamp.png" alt="">Voluntary Activities</h2>
-                <span class="view-all" id="activities-count"></span>
+                <h2><img class="section-stamp" src="assets/wax-stamp.png" alt="">Voluntary Activities <span class="view-all" id="activities-count"></span></h2>
             </div>
             <div class="shelf" id="activities-grid"></div>
         </section>
