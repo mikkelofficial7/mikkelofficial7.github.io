@@ -499,6 +499,23 @@
         .section-head h2 { font-size: 1.7rem; margin: 0; font-weight: 800; }
         .section-head .view-all { font-size: 14px; font-weight: 600; color: var(--accent); white-space: nowrap; }
         .section-head .view-all:hover { text-decoration: none; }
+        /* "View all projects" / "View full experience" as a pill-style chip button */
+        a.section-head-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(107, 31, 46, 0.08);
+            border: 1px solid rgba(107, 31, 46, 0.2);
+            color: var(--accent-dark);
+            transition: background .2s ease, border-color .2s ease;
+        }
+        a.section-head-chip:hover {
+            background: rgba(107, 31, 46, 0.14);
+            border-color: rgba(107, 31, 46, 0.32);
+            text-decoration: none;
+        }
         .section-sub { color: var(--ink-soft); margin-top: -18px; margin-bottom: 28px; font-size: 14.5px; }
         @media (max-width: 480px) {
             .section-head h2 { font-size: 1.4rem; }
@@ -674,6 +691,7 @@
         .timeline-company-link { color: inherit; }
         .timeline-company-link:hover { color: var(--accent); text-decoration: none; }
         .exp-meta { font-size: 13px; color: var(--ink-faint); }
+        .exp-meta + .exp-badge { margin-top: 8px; }
         .exp-badge {
             display: inline-flex;
             align-items: center;
@@ -1298,10 +1316,9 @@
         .nav { flex: 0 0 auto; }
         .split { flex: 1 1 auto; display: flex; align-items: flex-start; min-height: 0; background: #241a12; }
         .split-left {
-            height: auto;
-            max-height: 100%;
-            overflow-y: auto;
-            overflow-x: hidden;
+            height: 100%;
+            align-self: stretch;     /* fill .split's full height (overrides align-items: flex-start) */
+            overflow: hidden;        /* parent never scrolls; the open folder scrolls its own content */
             min-height: 0;
         }
         .split-right {
@@ -1411,7 +1428,8 @@
         @media (max-width: 947px) {
             body { height: auto; overflow: visible; display: block; }
             .split { flex-direction: column; }
-            .split-left, .split-right { height: auto; max-height: none; overflow: visible; flex: none; width: 100%; }
+            .split-left { height: 100vh; max-height: none; overflow: hidden; flex: none; width: 100%; }
+            .split-right { height: auto; max-height: none; overflow: visible; flex: none; width: 100%; }
             .right-head { position: static; }
         }
 
@@ -1463,14 +1481,15 @@
             flex-direction: column-reverse;
             align-items: stretch;
             gap: 0;
-            height: auto;
+            flex: 1 1 auto;      /* fill the space under the social bar; stack never scrolls */
+            min-height: 0;
             width: 100%;
             max-width: none;
             margin: 0;           /* override .wrap's auto margins (would collapse width in the flex column) */
             align-self: stretch;
             box-sizing: border-box;
             overflow: visible;
-            padding: 32px 0 0;
+            padding: 20px 0 0;
         }
         .stack-card {
             position: relative;
@@ -1484,9 +1503,13 @@
             border-radius: 0;
             overflow: visible;
             cursor: pointer;
-            transition: height .5s cubic-bezier(.3, .9, .3, 1), margin-top .5s cubic-bezier(.3, .9, .3, 1);
+            transition: flex-grow .5s cubic-bezier(.3, .9, .3, 1), margin-top .5s cubic-bezier(.3, .9, .3, 1);
             animation: deal-in .5s cubic-bezier(.3, .9, .3, 1) backwards;
         }
+        /* Accordion fill: collapsed cards keep their 72px basis; the open card grows
+           to fill all remaining space in the stack, so the folders visually below it
+           are pushed down and stick to the bottom (its own content scrolls inside). */
+        .stack-card.is-active { flex: 1 1 auto; min-height: 0; }
         /* The folder sitting right below the open one pulls up further so its tag
            tucks under the open panel's bottom edge instead of leaving a seam. */
         .stack-card:has(+ .stack-card.is-active) { margin-top: -34px; }
@@ -1505,7 +1528,7 @@
         .stack-card:nth-of-type(1) { z-index: 40; animation-delay: .05s; }  /* Overview */
         .stack-card:nth-of-type(2) { z-index: 30; animation-delay: .13s; }  /* Featured Work */
         .stack-card:nth-of-type(3) { z-index: 20; animation-delay: .21s; }  /* Experience */
-        .stack-card:nth-of-type(4) { z-index: 10; animation-delay: .29s; margin-top: 20px; }  /* Education */
+        .stack-card:nth-of-type(4) { z-index: 10; animation-delay: .29s; margin-top: 0; }  /* Education */
         /* Featured Work and Education use the alternate folder art */
         .stack-card:nth-of-type(2)::before,
         .stack-card:nth-of-type(4)::before {
@@ -1598,12 +1621,13 @@
         }
         .stack-card.is-active .stack-panel { opacity: 1; pointer-events: auto; }
         [data-card="edu"] .stack-panel { padding-bottom: 40px; }
-        [data-card="edu"].is-active { height: 208px !important; }
+        [data-card="edu"] .stack-inner { justify-content: flex-start; }
         [data-card="edu"] .exp-group { align-items: center; }
         [data-card="edu"] .exp-group-head { display: contents; }
         .stack-inner {
             height: 100%;
-            overflow: visible;        /* show all content; folder grows to fit (no inner scroll) */
+            overflow-y: auto;         /* folder is capped to the stack height; content scrolls inside */
+            overflow-x: hidden;
             background: rgba(255, 251, 243, 0.4);
             color: var(--ink);
             border-radius: 10px;
@@ -1747,7 +1771,7 @@
         <div class="stack-panel"><div class="stack-inner">
         <section id="work">
             <div class="section-head">
-                <a class="view-all" href="#projects">View all projects <i class="fa fa-arrow-right"></i></a>
+                <a class="view-all section-head-chip" href="#projects">View all projects <i class="fa fa-arrow-right"></i></a>
             </div>
             <div class="work-grid">
                 <div class="work-card">
@@ -1793,7 +1817,7 @@
 
         <section id="experience">
             <div class="section-head">
-                <a class="view-all" href="https://www.linkedin.com/in/mikkel-septiano/" target="_blank" rel="noopener noreferrer">View full experience <i class="fa fa-arrow-right"></i></a>
+                <a class="view-all section-head-chip" href="https://www.linkedin.com/in/mikkel-septiano/" target="_blank" rel="noopener noreferrer">View full experience <i class="fa fa-arrow-right"></i></a>
             </div>
             <div class="timeline">
                 <div class="exp-group">
@@ -1864,9 +1888,9 @@
                                 <div>
                                     <h3><a class="timeline-company-link" href="https://alteacare.com/" target="_blank" rel="noopener noreferrer">Altea Care (PT. Sehat Digital Nusantara)</a></h3>
                                     <div class="exp-meta">Jakarta, Indonesia &middot; Sep 2022 &mdash; Sep 2023</div>
+                                    <span class="exp-badge">Lead Software Engineer (Android)</span>
                                 </div>
                             </div>
-                            <span class="exp-badge">Lead Software Engineer (Android)</span>
                         </div>
                         <div class="exp-roles">
                             <div class="exp-role no-icon">
@@ -1893,9 +1917,9 @@
                                 <div>
                                     <h3><a class="timeline-company-link" href="https://www.rupiahcepat.co.id/" target="_blank" rel="noopener noreferrer">Rupiah Cepat (PT. Kredit Utama Fintech Indonesia)</a></h3>
                                     <div class="exp-meta">Jakarta, Indonesia &middot; Nov 2021 &mdash; Aug 2022</div>
+                                    <span class="exp-badge"><i class="fa-solid fa-mobile-screen"></i> Senior Android Engineer</span>
                                 </div>
                             </div>
-                            <span class="exp-badge"><i class="fa-solid fa-mobile-screen"></i> Senior Android Engineer</span>
                         </div>
                         <div class="exp-roles">
                             <div class="exp-role no-icon">
@@ -1936,6 +1960,22 @@
                                 <div>
                                     <h3><a class="timeline-company-link" href="https://kwikkiangie.ac.id/" target="_blank" rel="noopener noreferrer">Institut Bisnis Informatika Indonesia Kwik Kian Gie</a></h3>
                                     <div class="exp-meta">Bachelor of Engineering (B.Eng) - Information Technology &middot; 2014 &mdash; 2018</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exp-group">
+                    <div class="exp-rail">
+                        <div class="exp-logo"><img src="https://instagram.fcgk12-1.fna.fbcdn.net/v/t51.2885-19/271841390_974626746763490_1861945427057078527_n.jpg?_nc_cat=105&_nc_map=urlgen_bucketless&ig_cache_key=GG74MxDiiAf5anYDAP9w5jqA9dYZbkULAAAB0j-ccb7-5&ccb=7-5&_nc_sid=669407&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy40ODcuQzMifQ%3D%3D&_nc_ohc=O0r1yDijzBgQ7kNvwGB945o&_nc_oc=AdrpTQqgB4jtvd65wpmHmZnehO_jLIgk0_jbUmIBi8F27fblGnLuFJ4O-WpR6wmy72A&_nc_zt=24&_nc_ht=instagram.fcgk12-1.fna&_nc_ss=7bbaf&_nc_ct=FQQ1Ciw8FQIVAgAAAA&oh=00_AQX08FoxXXNVgtVaVzJJHIBS-k5r-XvZxNMd65V8ZI08zw&oe=6B18335A" alt="SMAN 9 Bekasi"/></div>
+                    </div>
+                    <div class="exp-group-main">
+                        <div class="exp-group-head">
+                            <div class="exp-group-title">
+                                <div>
+                                    <h3><a class="timeline-company-link" href="https://sman9kotabekasi.sch.id/" target="_blank" rel="noopener noreferrer">SMAN 9 Bekasi</a></h3>
+                                    <div class="exp-meta">Natural Science &middot; 2011 &mdash; 2014</div>
                                 </div>
                             </div>
                         </div>
@@ -2238,39 +2278,16 @@
         (function initCardStack() {
             const stack = document.querySelector('.card-stack');
             if (!stack) return;
-            // Accordion: animate each card's height between collapsed (CSS 72px) and
-            // its open height. Open height fits the content so nothing scrolls, while
-            // reserving the tab inset (76px top) and an 8% bottom threshold so content
-            // clears the folder's fold line. Solving panel = card*0.92 - 76 = content:
-            //   card = (content + 76) / 0.92     (matches .stack-panel inset 76px .. 8% ..)
-            function openHeight(card) {
-                const inner = card.querySelector('.stack-inner');
-                const content = inner ? inner.scrollHeight : 0;
-                return Math.round((content + 76) / 0.92);
-            }
-            function collapse(card) { card.style.height = ''; card.classList.remove('is-active'); }
-            function expand(card) {
-                card.classList.add('is-active');
-                card.style.height = openHeight(card) + 'px';
-            }
-            // After the accordion settles (matches the .5s height transition), scroll
-            // the left panel so the opened folder's tag lands just under the sticky bar.
-            function scrollToTag(card) {
-                const tag = card.querySelector('.stack-tag');
-                const container = document.getElementById('split-left');
-                if (!tag || !container) return;
-                const header = document.querySelector('.social-bar');
-                const headerH = header ? header.getBoundingClientRect().height : 0;
-                const containerRect = container.getBoundingClientRect();
-                const tagRect = tag.getBoundingClientRect();
-                const target = container.scrollTop + (tagRect.top - containerRect.top) - headerH;
-                container.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
-            }
+            // Accordion is CSS-flex driven: the open card (.is-active) grows to fill the
+            // fixed-height stack and the collapsed cards keep their 72px basis, so folders
+            // below the open one stick to the bottom. JS only toggles the class; each
+            // folder's content scrolls inside its own .stack-inner (overflow-y: auto).
+            function collapse(card) { card.classList.remove('is-active'); }
+            function expand(card) { card.classList.add('is-active'); }
             function activate(card) {
                 if (!card || card.classList.contains('is-active')) return;
                 stack.querySelectorAll('.stack-card.is-active').forEach(collapse);
                 expand(card);
-                setTimeout(() => scrollToTag(card), 520);
             }
             stack.addEventListener('click', (e) => {
                 const card = e.target.closest('.stack-card');
@@ -2280,12 +2297,6 @@
                 if (card.classList.contains('is-active')) return;
                 stack.querySelectorAll('.stack-card.is-active').forEach(collapse);
                 expand(card);
-                setTimeout(() => scrollToTag(card), 520);
-            });
-            // Keep the open folder's height proportional on resize
-            window.addEventListener('resize', () => {
-                const open = stack.querySelector('.stack-card.is-active');
-                if (open) open.style.height = openHeight(open) + 'px';
             });
             // Nav links open the matching card
             const navMap = { '#about': 'hero', '#work': 'work', '#experience': 'exp', '#education': 'edu' };
