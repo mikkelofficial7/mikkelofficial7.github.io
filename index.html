@@ -1729,9 +1729,43 @@
         /* Hide all scrollbars site-wide (scrolling still works) */
         * { scrollbar-width: none; -ms-overflow-style: none; }
         *::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+        /* Preload screen: real percent, driven by how many <img>s have actually loaded */
+        #preloader {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            background: #241a12;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity .4s ease;
+        }
+        #preloader.is-done {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .preloader-img {
+            width: 300px;
+            height: auto;
+        }
+        .preloader-percent {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-size: 2.4rem;
+            font-weight: 800;
+            color: #80360A;
+            letter-spacing: 0.02em;
+            margin-top: 15px;
+        }
     </style>
 </head>
 <body>
+
+    <div id="preloader">
+        <img class="preloader-img" src="assets/preloading.png" alt="">
+        <div class="preloader-percent" id="preloader-percent">0%</div>
+    </div>
 
     <div class="split">
     <div class="split-left" id="split-left">
@@ -2595,6 +2629,42 @@
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') closeImageModal();
         });
+
+        // Preloader: real progress based on how many of the page's <img> elements have
+        // actually finished loading (the shelves above have already been rendered into
+        // the DOM by this point, so document.images includes every book/icon/logo too).
+        (function initPreloader() {
+            const preloader = document.getElementById('preloader');
+            const percentEl = document.getElementById('preloader-percent');
+            if (!preloader || !percentEl) return;
+            const imgs = Array.from(document.images);
+            const total = imgs.length;
+            let loaded = 0;
+            let done = false;
+            function setPercent(pct) { percentEl.textContent = pct + '%'; }
+            function finish() {
+                if (done) return;
+                done = true;
+                setPercent(100);
+                preloader.classList.add('is-done');
+                preloader.addEventListener('transitionend', () => preloader.remove(), { once: true });
+            }
+            if (total === 0) { finish(); return; }
+            function onOne() {
+                loaded++;
+                setPercent(Math.min(99, Math.floor((loaded / total) * 100)));
+                if (loaded >= total) finish();
+            }
+            imgs.forEach(img => {
+                if (img.complete) onOne();
+                else {
+                    img.addEventListener('load', onOne, { once: true });
+                    img.addEventListener('error', onOne, { once: true });
+                }
+            });
+            // Safety net: never let a slow/broken image strand the preloader forever.
+            window.addEventListener('load', () => setTimeout(finish, 2000));
+        })();
     </script>
 </body>
 </html>
