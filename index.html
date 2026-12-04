@@ -1312,7 +1312,10 @@
         /* ============================================================
            2-UP SPLIT SCREEN  (left: profile/story · right: book library)
            ============================================================ */
-        body { height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+        /* 100dvh (not 100vh) so mobile browsers' collapsing address bar doesn't
+           leave the flex-fill accordion taller than the actual visible viewport -
+           that mismatch is what breaks the "stick to bottom" behavior on mobile. */
+        body { height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
         .nav { flex: 0 0 auto; }
         .split { flex: 1 1 auto; display: flex; align-items: flex-start; min-height: 0; background: #241a12; }
         .split-left {
@@ -1428,7 +1431,7 @@
         @media (max-width: 947px) {
             body { height: auto; overflow: visible; display: block; }
             .split { flex-direction: column; }
-            .split-left { height: 100vh; max-height: none; overflow: hidden; flex: none; width: 100%; }
+            .split-left { height: 100vh; height: 100dvh; max-height: none; overflow: hidden; flex: none; width: 100%; }
             .split-right { height: auto; max-height: none; overflow: visible; flex: none; width: 100%; }
             .right-head { position: static; }
         }
