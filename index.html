@@ -662,7 +662,7 @@
         #library-grid .work-body { padding: 20px; }
 
         /* Experience */
-        .timeline { position: relative; margin-top: 4px; display: flex; flex-direction: column; gap: 28px; }
+        .timeline { position: relative; margin-top: 4px; display: flex; flex-direction: column; gap: 18px; }
         .exp-group { display: grid; grid-template-columns: 60px 1fr; gap: 20px; }
         .exp-rail { display: flex; flex-direction: column; align-items: center; position: relative; }
         .exp-logo {
@@ -682,10 +682,12 @@
         .exp-rail-line {
             flex: 1;
             width: 1px;
+            min-height: 40px;
             background: var(--line);
             margin-top: 6px;
         }
         .exp-group:last-child .exp-rail-line { display: none; }
+        html[data-theme="light"] .exp-rail-line { background: #918671; }
         .exp-group-main { min-width: 0; padding-bottom: 4px; }
         .exp-group-head {
             display: flex;
@@ -1720,7 +1722,6 @@
         .stack-card.is-active .stack-panel { opacity: 1; pointer-events: auto; transition: opacity 0s linear 0s; }
         [data-card="edu"] .stack-panel { padding-bottom: 40px; }
         [data-card="edu"] .stack-inner { justify-content: flex-start; }
-        [data-card="edu"] .exp-group { align-items: center; }
         [data-card="edu"] .exp-group-head { display: contents; }
         .stack-inner {
             height: 100%;
