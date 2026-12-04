@@ -255,19 +255,20 @@
         .btn-primary {
             background: var(--accent);
             color: #fff;
-            box-shadow: 0 10px 20px -8px rgba(36,87,245,0.55);
+            box-shadow: 0 10px 20px -8px rgba(0,0,0,0.55);
             animation: btn-pulse-zoom 2.2s ease-in-out infinite;
         }
-        .btn-primary:hover { animation-play-state: paused; transform: translateY(-2px) scale(1.06); box-shadow: 0 14px 24px -8px rgba(36,87,245,0.65); }
+        .btn-primary:hover { animation-play-state: paused; transform: translateY(-2px) scale(1.06); box-shadow: 0 14px 24px -8px rgba(0,0,0,0.65); }
         @keyframes btn-pulse-zoom {
             0%, 100% { transform: scale(1); }
             50% { transform: scale(1.06); }
         }
         .btn-outline {
-            border: 1px solid var(--line);
-            color: var(--ink);
+            border: 1px solid #8B4513;
+            color: #8B4513;
+            box-shadow: 0 10px 20px -8px rgba(0,0,0,0.25);
         }
-        .btn-outline:hover { border-color: var(--ink); transform: translateY(-2px) scale(1.01); }
+        .btn-outline:hover { border-color: #8B4513; transform: translateY(-2px) scale(1.01); box-shadow: 0 14px 24px -8px rgba(0,0,0,0.35); }
         .hero-note {
             color: var(--ink-faint);
             font-size: 13.5px;
@@ -509,12 +510,13 @@
             background: rgba(107, 31, 46, 0.08);
             border: 1px solid rgba(107, 31, 46, 0.2);
             color: var(--accent-dark);
-            transition: background .2s ease, border-color .2s ease;
+            transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
         }
         a.section-head-chip:hover {
             background: rgba(107, 31, 46, 0.14);
             border-color: rgba(107, 31, 46, 0.32);
             text-decoration: none;
+            box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.55);
         }
         .section-sub { color: var(--ink-soft); margin-top: -18px; margin-bottom: 28px; font-size: 14.5px; }
         @media (max-width: 480px) {
@@ -1168,6 +1170,9 @@
         .shelf .work-card:not(.book-open):hover {
             transform: translateY(-15px);
         }
+        .shelf .work-card:not(.book-open):hover .book-spine {
+            background-image: url('assets/book-selected.png');
+        }
         .shelf .work-card.book-open {
             width: 360px;
             transform: translateY(-18px);
@@ -1603,7 +1608,8 @@
             transform-origin: left center;
             transition: transform .2s ease;
         }
-        .stack-tag:hover { transform: scale(1.015); }
+        .stack-tag:hover,
+        .stack-tag.tag-selected { transform: scale(1.015); background-image: url('assets/file_tag-selected.png'); }
         .stack-tag-text {
             font-family: Georgia, "Times New Roman", serif;
             font-size: 0.95rem;
@@ -2191,6 +2197,13 @@
                 }
             });
         });
+        // Clicking outside the library/projects/activities lists closes whichever book is open -
+        // but dismissing the "Read more" image popup (backdrop/image/Escape) must not count as
+        // that, so the flipped-open book stays open underneath.
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.shelf') || e.target.closest('#image-modal')) return;
+            document.querySelectorAll('.shelf .book-open').forEach(c => c.classList.remove('book-open'));
+        });
 
         // Right panel: swap the sticky header title + toggles to the section currently in view
         (function initLibraryTitle() {
@@ -2292,6 +2305,16 @@
                 stack.querySelectorAll('.stack-card.is-active').forEach(collapse);
                 expand(card);
             }
+            stack.querySelectorAll('.stack-card').forEach(card => {
+                const tag = card.querySelector('.stack-tag');
+                if (!tag) return;
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const inTopBand = (e.clientY - rect.top) <= 78;
+                    tag.classList.toggle('tag-selected', inTopBand);
+                });
+                card.addEventListener('mouseleave', () => tag.classList.remove('tag-selected'));
+            });
             stack.addEventListener('click', (e) => {
                 const card = e.target.closest('.stack-card');
                 if (!card || !stack.contains(card)) return;
