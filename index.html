@@ -1401,7 +1401,8 @@
         .right-head p { margin: 6px 0 0; font-size: 13.5px; color: #c7ac82; }
         .split-right section { padding: 18px 0 2px; }
         .split-right .section-head { padding: 0 8px; margin-bottom: 4px; }
-        .split-right .section-head h2 { color: #f3e4bf; font-size: 1.2rem; }
+        .split-right .section-head h2 { color: #f3e4bf; font-size: 1.2rem; display: flex; align-items: center; gap: 8px; }
+        .section-stamp { width: 30px; height: 30px; object-fit: contain; flex-shrink: 0; }
         .split-right .section-head .view-all { color: #c7ac82; }
         .split-right .shelf { padding: 10px 24px 8px; }
         .split-right::-webkit-scrollbar { width: 10px; }
@@ -1477,7 +1478,10 @@
             height: 72px;                 /* collapsed; JS sets the open height for the accordion */
             margin-top: -16px;            /* overlap: each folder covers the bottom of the one behind it */
             border: none;
-            border-radius: 12px 12px 6px 6px;
+            /* 24px, not 10px: the folder art has its own ~24px soft/transparent edge,
+               so a smaller CSS radius gets clipped inside that soft edge and never
+               shows - this is the smallest radius that actually reads as rounded. */
+            border-radius: 24px;
             overflow: visible;
             cursor: pointer;
             transition: height .5s cubic-bezier(.3, .9, .3, 1), margin-top .5s cubic-bezier(.3, .9, .3, 1);
@@ -1494,7 +1498,7 @@
             content: "";
             position: absolute;
             inset: 0;
-            border-radius: 10px 10px 0 0;
+            border-radius: 24px 24px 0 0;
             background: url('assets/folders-top.png') center top / 125% 78.48px no-repeat
         }
         /* Layer so Overview is in front (bottom) cascading back to Education (top) */
@@ -1527,7 +1531,7 @@
            body (folders.png), which sits behind .stack-panel's content but in front
            of ::before - a real element avoids the multi-background seam gap. */
         .stack-card.is-active::before {
-            border-radius: 10px 10px 0 0;
+            border-radius: 24px 24px 0 0;
             background:
                 url('assets/folders-top.png') center top / 125% 78.48px no-repeat
         }
@@ -1541,7 +1545,7 @@
             position: absolute;
             inset: 0;
             width: 100%;
-            border-radius: 10px 10px 0 0;
+            border-radius: 24px 24px 0 0;
             background: url('assets/folders.png') center bottom / 125% 104% no-repeat;
             opacity: 0;
             pointer-events: none;
@@ -1972,7 +1976,7 @@
 
         <section id="library">
             <div class="section-head">
-                <h2>Libraries</h2>
+                <h2><img class="section-stamp" src="assets/wax-stamp.png" alt="">Libraries</h2>
                 <span class="view-all" id="library-count"></span>
             </div>
             <div class="shelf" id="library-grid"></div>
@@ -1980,7 +1984,7 @@
 
         <section id="projects">
             <div class="section-head">
-                <h2>All Projects</h2>
+                <h2><img class="section-stamp" src="assets/wax-stamp.png" alt="">All Projects</h2>
                 <span class="view-all" id="projects-count"></span>
             </div>
             <div class="shelf" id="projects-grid"></div>
@@ -1988,7 +1992,7 @@
 
         <section id="activities">
             <div class="section-head">
-                <h2>Voluntary Activities</h2>
+                <h2><img class="section-stamp" src="assets/wax-stamp.png" alt="">Voluntary Activities</h2>
                 <span class="view-all" id="activities-count"></span>
             </div>
             <div class="shelf" id="activities-grid"></div>
