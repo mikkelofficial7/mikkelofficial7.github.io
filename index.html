@@ -1629,12 +1629,13 @@
             background: url('assets/folders.png') center bottom / 125% 104% no-repeat;
             opacity: 0;
             pointer-events: none;
+            transition: opacity .15s ease .35s;
         }
         .stack-card:nth-of-type(2) .stack-body-bg,
         .stack-card:nth-of-type(4) .stack-body-bg {
             background: url('assets/folders-other.png') center bottom / 125% 104% no-repeat;
         }
-        .stack-card.is-active .stack-body-bg { opacity: 1; }
+        .stack-card.is-active .stack-body-bg { opacity: 1; transition: opacity .15s ease; }
 
         /* Folder title: left-aligned, anchored to the top tab band so it stays
            visible (on the folder tab) when the folder is expanded. */
@@ -1675,9 +1676,9 @@
             opacity: 0;
             display: block;
             pointer-events: none;
-            transition: opacity .35s ease .15s;
+            transition: opacity .15s ease .35s;
         }
-        .stack-card.is-active .stack-panel { opacity: 1; pointer-events: auto; }
+        .stack-card.is-active .stack-panel { opacity: 1; pointer-events: auto; transition: opacity .2s ease .05s; }
         [data-card="edu"] .stack-panel { padding-bottom: 40px; }
         [data-card="edu"] .stack-inner { justify-content: flex-start; }
         [data-card="edu"] .exp-group { align-items: center; }
