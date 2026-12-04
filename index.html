@@ -804,8 +804,8 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            height: 85vh;
-            max-height: 85vh;
+            height: 70vh;
+            max-height: 70vh;
             width: auto;
             opacity: 0;
             z-index: 1;
@@ -1137,6 +1137,15 @@
             cursor: pointer;
             background: none;
             transition: width .6s cubic-bezier(.3, .9, .3, 1), transform .6s cubic-bezier(.3, .9, .3, 1);
+        }
+        .shelf-bookend {
+            flex: 0 0 auto;
+            align-self: flex-end;
+            height: 160px;
+            width: auto;
+            object-fit: contain;
+            pointer-events: none;
+            margin-bottom: 8px;
         }
         .shelf .work-card:not(.book-open):hover {
             transform: translateY(-15px);
@@ -2049,6 +2058,8 @@
                 </div>`;
         }
 
+        const bookendHtml = '<img class="shelf-bookend" src="assets/bookend.png" alt="">';
+
         function renderLibraryGrid(containerId, items) {
             const container = document.getElementById(containerId);
             container.innerHTML = items.map(([title, desc, link, tags], index) => bookHtml(index, title, `
@@ -2059,7 +2070,7 @@
                     <p>${desc}</p>
                     <a class="work-link" href="${link}" target="_blank" rel="noopener noreferrer">View on GitHub <i class="fa fa-arrow-right"></i></a>
                     <button type="button" class="read-more-btn">Read more <i class="fa fa-book-open"></i></button>
-                </div>`)).join('');
+                </div>`)).join('') + bookendHtml;
         }
         renderLibraryGrid('library-grid', dataLibrary);
 
@@ -2082,7 +2093,7 @@
                         ${linkHtml}
                         <button type="button" class="read-more-btn">Read more <i class="fa fa-book-open"></i></button>
                     </div>`);
-            }).join('');
+            }).join('') + bookendHtml;
         }
         renderCardGrid('projects-grid', dataProjects, { withTags: true });
         renderCardGrid('activities-grid', dataVoluntary, { withTags: false });
