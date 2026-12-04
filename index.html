@@ -1415,6 +1415,10 @@
             height: 34px;
             display: block;
             object-fit: contain;
+            transition: filter .2s ease;
+        }
+        .section-toggle:hover img {
+            filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.9));
         }
         .section-toggle .toggle-icon-active { display: none; }
         .section-toggle .toggle-icon-inactive { display: block; }
@@ -2033,7 +2037,7 @@
 
         <section id="projects">
             <div class="section-head">
-                <h2><img class="section-stamp" src="assets/wax-stamp.png" alt="">All Projects</h2>
+                <h2><img class="section-stamp" src="assets/wax-stamp.png" alt="">Projects</h2>
                 <span class="view-all" id="projects-count"></span>
             </div>
             <div class="shelf" id="projects-grid"></div>
