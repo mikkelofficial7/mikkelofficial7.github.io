@@ -107,7 +107,7 @@
             align-items: center;
             gap: 10px;
             font-weight: 700;
-            font-size: 17px;
+            font-size: clamp(13px, 2.2cqw, 17px);
         }
         .nav-logo {
             width: 34px;
@@ -495,6 +495,7 @@
             margin-left: 0;
             padding-left: 8px;
         }
+        .section-head:has(> .view-all:only-child) { justify-content: flex-end; }
         .section-head h2 { font-size: 1.7rem; margin: 0; font-weight: 800; }
         .section-head .view-all { font-size: 14px; font-weight: 600; color: var(--accent); white-space: nowrap; }
         .section-head .view-all:hover { text-decoration: none; }
@@ -986,9 +987,27 @@
         .social-bar {
             display: flex;
             flex-wrap: wrap;
-            justify-content: center;
-            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
             padding: 16px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 60;
+            min-height: 87px;
+            box-sizing: border-box;
+            background: #241a12;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+            width: 100%;
+            max-width: none;
+            margin: 0;
+        }
+        .social-bar .social-links {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
         }
         .social-bar a {
             display: flex;
@@ -997,34 +1016,15 @@
             border: 1px solid var(--line);
             padding: 7px 13px;
             border-radius: 8px;
-            font-size: 12.5px;
+            font-size: clamp(9.5px, 1.3cqw, 12.5px);
             font-weight: 600;
             color: #f3e4bf;
             transition: all .2s ease;
         }
         .social-bar a:hover { border-color: #e0b762; color: #e0b762; transform: translateY(-2px); }
-
-        /* Education */
-        .edu-card {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            border: 1px solid var(--line);
-            border-radius: var(--radius);
-            padding: 22px;
-        }
-        .edu-card img {
-            width: 72px;
-            height: 72px;
-            border-radius: 50%;
-            object-fit: cover;
-            flex-shrink: 0;
-        }
-        .edu-card h3 { margin: 0 0 4px; font-size: 15.5px; }
-        .edu-card .role { font-size: 13.5px; color: var(--ink-soft); margin-bottom: 4px; }
-        .edu-card .date { font-size: 12.5px; color: var(--ink-faint); }
-        @media (max-width: 560px) {
-            .edu-card { flex-direction: column; text-align: center; }
+        @media (max-width: 511px) {
+            .social-bar a { padding: 7px; gap: 0; }
+            .social-bar a span { display: none; }
         }
 
         /* Full projects + activities grids */
@@ -1287,7 +1287,7 @@
            ============================================================ */
         body { height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
         .nav { flex: 0 0 auto; }
-        .split { flex: 1 1 auto; display: flex; align-items: flex-start; min-height: 0; }
+        .split { flex: 1 1 auto; display: flex; align-items: flex-start; min-height: 0; background: #241a12; }
         .split-left {
             height: auto;
             max-height: 100%;
@@ -1302,7 +1302,7 @@
             overflow-x: hidden;
             min-height: 0;
         }
-        .split-left { flex: 1 1 54%; display: flex; flex-direction: column; }
+        .split-left { flex: 1 1 54%; display: flex; flex-direction: column; container-type: inline-size; }
         /* keep footer at the bottom of the left panel, fixed 45px tall */
         .split-left > footer {
             flex: 0 0 45px;
@@ -1398,10 +1398,10 @@
         .split-right::-webkit-scrollbar { width: 10px; }
         .split-right::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 6px; }
 
-        @media (max-width: 900px) {
+        @media (max-width: 947px) {
             body { height: auto; overflow: visible; display: block; }
             .split { flex-direction: column; }
-            .split-left, .split-right { height: auto; overflow: visible; flex: none; }
+            .split-left, .split-right { height: auto; max-height: none; overflow: visible; flex: none; width: 100%; }
             .right-head { position: static; }
         }
 
@@ -1460,7 +1460,7 @@
             align-self: stretch;
             box-sizing: border-box;
             overflow: visible;
-            padding: 32px 2px 34px;
+            padding: 32px 2px 0;
         }
         .stack-card {
             position: relative;
@@ -1471,9 +1471,12 @@
             border-radius: 12px 12px 6px 6px;
             overflow: visible;
             cursor: pointer;
-            transition: height .5s cubic-bezier(.3, .9, .3, 1);
+            transition: height .5s cubic-bezier(.3, .9, .3, 1), margin-top .5s cubic-bezier(.3, .9, .3, 1);
             animation: deal-in .5s cubic-bezier(.3, .9, .3, 1) backwards;
         }
+        /* The folder sitting right below the open one pulls up further so its tag
+           tucks under the open panel's bottom edge instead of leaving a seam. */
+        .stack-card:has(+ .stack-card.is-active) { margin-top: -34px; }
         /* Folder image lives on ::before so a per-folder color tint (filter) can be
            applied to the image only, leaving the title/content untinted.
            bottom-anchored + over-scaled crops folders-top.png's transparent top/side
@@ -1493,7 +1496,7 @@
         .stack-card:nth-of-type(1) { z-index: 40; animation-delay: .05s; }  /* Overview */
         .stack-card:nth-of-type(2) { z-index: 30; animation-delay: .13s; }  /* Featured Work */
         .stack-card:nth-of-type(3) { z-index: 20; animation-delay: .21s; }  /* Experience */
-        .stack-card:nth-of-type(4) { z-index: 10; animation-delay: .29s; }  /* Education */
+        .stack-card:nth-of-type(4) { z-index: 10; animation-delay: .29s; margin-top: 20px; }  /* Education */
         /* Per-folder color at 0.2 opacity (washed over the folder paper) */
         .stack-card:nth-of-type(1) { --fc: rgba(244, 225, 184, 0.2); }  /* Overview  #F4E1B8 */
         .stack-card:nth-of-type(2) { --fc: rgba(201, 169, 106, 0.2); }  /* Featured Work #C9A96A */
@@ -1506,7 +1509,13 @@
         /* Open folder swaps to the full folder (folders.png). Its open height is
            set by JS to width*2/3 (folders.png is 1536x1024 = 3:2) and animated via
            the height transition above for the accordion open/close. */
-        .stack-card.is-active { z-index: 50; }
+        /* Opening a folder only needs to rise above the ones behind it in the
+           pile, never above a folder (and its tag) that sits in front of it -
+           so Overview's tag always stays on top, no matter what's open. */
+        .stack-card:nth-of-type(1).is-active { z-index: 45; }  /* Overview */
+        .stack-card:nth-of-type(2).is-active { z-index: 35; }  /* Featured Work */
+        .stack-card:nth-of-type(3).is-active { z-index: 25; }  /* Experience */
+        .stack-card:nth-of-type(4).is-active { z-index: 15; }  /* Education */
         /* Open folder swaps to the full folder image (keeps its per-folder color);
            over-scale crops folders.png's transparent margins so no tan gap at corners. */
         .stack-card.is-active::before {
@@ -1559,6 +1568,10 @@
             transition: opacity .35s ease .15s;
         }
         .stack-card.is-active .stack-panel { opacity: 1; pointer-events: auto; }
+        [data-card="edu"] .stack-panel { padding-bottom: 40px; }
+        [data-card="edu"].is-active { height: 208px !important; }
+        [data-card="edu"] .exp-group { align-items: center; }
+        [data-card="edu"] .exp-group-head { display: contents; }
         .stack-inner {
             height: 100%;
             overflow: visible;        /* show all content; folder grows to fit (no inner scroll) */
@@ -1574,19 +1587,72 @@
         .stack-inner section { padding: 10px 18px 18px; }
         .stack-inner .hero { padding: 14px 18px 16px; }
         .stack-inner .hero h1 { font-size: 28px; }
-        .stack-inner .section-head { margin-bottom: 16px; }
-        /* Featured work as a horizontal scrolling list */
+        .stack-inner .section-head { margin-bottom: 10px; }
+        /* Featured work as a vertical list */
         .stack-inner #work .work-grid {
             display: flex;
+            flex-direction: column;
             gap: 14px;
-            overflow-x: auto;
-            overflow-y: hidden;
-            padding-bottom: 10px;
+            overflow: visible;
             grid-template-columns: none;
         }
         .stack-inner #work .work-card {
-            flex: 0 0 240px;
-            height: 230px;
+            flex: none;
+            height: auto;
+            display: flex;
+            align-items: stretch;
+            gap: 0;
+        }
+        .stack-inner #work .work-card::after { display: none; }
+        .stack-inner #work .work-thumb {
+            position: static;
+            flex: 0 0 140px;
+            width: 140px;
+            height: auto;
+            padding: 0;
+        }
+        .stack-inner #work .work-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 1;
+        }
+        .stack-inner #work .work-body {
+            position: static;
+            flex: 1;
+            min-width: 0;
+            padding: 14px 18px;
+            pointer-events: auto;
+        }
+        .stack-inner #work .work-body .role,
+        .stack-inner #work .work-tags,
+        .stack-inner #work .work-body p { display: block; }
+        .stack-inner #work .work-tags { display: flex; }
+        .stack-inner #work .work-tags span {
+            background: rgba(107, 31, 46, 0.08);
+            border: 1px solid rgba(107, 31, 46, 0.2);
+            color: var(--accent-dark);
+        }
+        .stack-inner #work .work-body h3 {
+            position: static;
+            display: block;
+            width: auto;
+            max-width: none;
+            background: none;
+            padding: 0;
+            margin: 0 0 2px;
+            color: var(--ink);
+            text-align: left;
+        }
+        .stack-inner #work .work-link {
+            position: static;
+            display: inline-block;
+            opacity: 1;
+            visibility: visible;
+            color: var(--accent);
+            transform: none;
+            background: none;
+            padding: 0;
         }
 
         /* Hide all scrollbars site-wide (scrolling still works) */
@@ -1596,24 +1662,21 @@
 </head>
 <body>
 
-    <nav class="nav">
-        <div class="wrap nav-inner">
-            <div class="nav-brand">
-                <img class="nav-logo" src="https://avatars.githubusercontent.com/u/25360843?v=4" alt="Mikkel Septiano"/>
-                <span>Mikkel Septiano</span>
-            </div>
-        </div>
-    </nav>
-
     <div class="split">
     <div class="split-left" id="split-left">
 
     <div class="social-bar wrap">
-        <a href="https://github.com/mikkelofficial7/" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github"></i> GitHub</a>
-        <a href="https://www.linkedin.com/in/mikkel-septiano/" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-linkedin"></i> LinkedIn</a>
-        <a href="https://mikkelofficial7.medium.com/" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-medium"></i> Medium</a>
-        <a href="https://linktr.ee/mikkelofficial7" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-clover"></i> Linktree</a>
-        <a href="https://plugins.jetbrains.com/vendor/mikkel-septiano" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-code"></i> JetBrains</a>
+        <div class="nav-brand">
+            <img class="nav-logo" src="https://avatars.githubusercontent.com/u/25360843?v=4" alt="Mikkel Septiano"/>
+            <span>Mikkel Septiano</span>
+        </div>
+        <div class="social-links">
+            <a href="https://github.com/mikkelofficial7/" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github"></i><span>GitHub</span></a>
+            <a href="https://www.linkedin.com/in/mikkel-septiano/" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-linkedin"></i><span>LinkedIn</span></a>
+            <a href="https://mikkelofficial7.medium.com/" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-medium"></i><span>Medium</span></a>
+            <a href="https://linktr.ee/mikkelofficial7" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-clover"></i><span>Linktree</span></a>
+            <a href="https://plugins.jetbrains.com/vendor/mikkel-septiano" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-code"></i><span>JetBrains</span></a>
+        </div>
     </div>
 
     <div class="card-stack wrap">
@@ -1827,12 +1890,22 @@
         <section id="education">
             <div class="section-head">
             </div>
-            <div class="edu-card">
-                <img src="https://media.licdn.com/dms/image/v2/C560BAQEgbd5OzMWZvQ/company-logo_200_200/company-logo_200_200/0/1659583922081?e=2147483647&v=beta&t=VW9RgWH3_ekmzJWfLe5yY3rZM2QNTD2JYpnVnfAicy4" alt="Kwik Kian Gie" />
-                <div>
-                    <h3>Institut Bisnis Informatika Indonesia Kwik Kian Gie</h3>
-                    <div class="role">Bachelor of Engineering (B.Eng) - Information Technology</div>
-                    <div class="date">2014 - 2018</div>
+            <div class="timeline">
+                <div class="exp-group">
+                    <div class="exp-rail">
+                        <div class="exp-logo"><img src="https://media.licdn.com/dms/image/v2/C560BAQEgbd5OzMWZvQ/company-logo_200_200/company-logo_200_200/0/1659583922081?e=2147483647&v=beta&t=VW9RgWH3_ekmzJWfLe5yY3rZM2QNTD2JYpnVnfAicy4" alt="Kwik Kian Gie"/></div>
+                        <div class="exp-rail-line"></div>
+                    </div>
+                    <div class="exp-group-main">
+                        <div class="exp-group-head">
+                            <div class="exp-group-title">
+                                <div>
+                                    <h3><a class="timeline-company-link" href="https://kwikkiangie.ac.id/" target="_blank" rel="noopener noreferrer">Institut Bisnis Informatika Indonesia Kwik Kian Gie</a></h3>
+                                    <div class="exp-meta">Bachelor of Engineering (B.Eng) - Information Technology &middot; 2014 &mdash; 2018</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -2144,10 +2217,24 @@
                 card.classList.add('is-active');
                 card.style.height = openHeight(card) + 'px';
             }
+            // After the accordion settles (matches the .5s height transition), scroll
+            // the left panel so the opened folder's tag lands just under the sticky bar.
+            function scrollToTag(card) {
+                const tag = card.querySelector('.stack-tag');
+                const container = document.getElementById('split-left');
+                if (!tag || !container) return;
+                const header = document.querySelector('.social-bar');
+                const headerH = header ? header.getBoundingClientRect().height : 0;
+                const containerRect = container.getBoundingClientRect();
+                const tagRect = tag.getBoundingClientRect();
+                const target = container.scrollTop + (tagRect.top - containerRect.top) - headerH;
+                container.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
+            }
             function activate(card) {
                 if (!card || card.classList.contains('is-active')) return;
                 stack.querySelectorAll('.stack-card.is-active').forEach(collapse);
                 expand(card);
+                setTimeout(() => scrollToTag(card), 520);
             }
             stack.addEventListener('click', (e) => {
                 const card = e.target.closest('.stack-card');
@@ -2157,6 +2244,7 @@
                 if (card.classList.contains('is-active')) return;
                 stack.querySelectorAll('.stack-card.is-active').forEach(collapse);
                 expand(card);
+                setTimeout(() => scrollToTag(card), 520);
             });
             // Keep the open folder's height proportional on resize
             window.addEventListener('resize', () => {
