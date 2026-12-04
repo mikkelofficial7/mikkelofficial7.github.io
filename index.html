@@ -116,8 +116,18 @@
             margin-left: 10px;
             border-radius: 50%;
             object-fit: cover;
-            border: 1px solid var(--line);
             flex-shrink: 0;
+            cursor: pointer;
+        }
+        .nav-logo:hover {
+          border-color: rgba(243, 228, 191, 0.4);
+          box-shadow: 0 0 20px rgba(243, 228, 191, 0.3);
+          cursor: pointer;
+          transform: scale(1.05);
+        }
+        .nav-brand span:hover {
+          cursor: pointer;
+          transform: scale(1.05);
         }
         .nav-links {
             display: flex;
@@ -1517,7 +1527,6 @@
         .btn-resume-nav:hover { border-color: #e0b762; color: #e0b762; }
         .theme-toggle-btn { border-color: rgba(243,228,191,0.3); }
         .theme-toggle-btn:hover { border-color: #e0b762; color: #e0b762; }
-        .nav-logo { border-color: rgba(243,228,191,0.4); }
 
         /* ============================================================
            LEFT PANEL: vertical manila-folder picker (folders.png)
