@@ -72,6 +72,7 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             -webkit-font-smoothing: antialiased;
             overflow-x: hidden;
+            overscroll-behavior-y: none;
         }
         a { color: inherit; text-decoration: none; }
         button { transition: transform .2s ease; }
@@ -1338,6 +1339,7 @@
             overflow-y: auto;
             overflow-x: hidden;
             min-height: 0;
+            overscroll-behavior-y: none;
         }
         .split-left { flex: 1 1 54%; display: flex; flex-direction: column; container-type: inline-size; }
         /* keep footer at the bottom of the left panel, fixed 45px tall */
