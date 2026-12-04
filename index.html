@@ -1469,7 +1469,7 @@
             align-self: stretch;
             box-sizing: border-box;
             overflow: visible;
-            padding: 32px 2px 0;
+            padding: 32px 0 0;
         }
         .stack-card {
             position: relative;
@@ -1495,22 +1495,18 @@
             position: absolute;
             inset: 0;
             border-radius: 10px 10px 0 0;
-            /* per-folder color at 0.2 opacity (--fc) washed over the folder paper */
-            background:
-                linear-gradient(var(--fc, transparent), var(--fc, transparent)),
-                url('assets/folders-top.png') center bottom / 113% 109% no-repeat;
-            background-color: #c19266;
+            background: url('assets/folders-top.png') center bottom / 125% 109% no-repeat;
         }
         /* Layer so Overview is in front (bottom) cascading back to Education (top) */
         .stack-card:nth-of-type(1) { z-index: 40; animation-delay: .05s; }  /* Overview */
         .stack-card:nth-of-type(2) { z-index: 30; animation-delay: .13s; }  /* Featured Work */
         .stack-card:nth-of-type(3) { z-index: 20; animation-delay: .21s; }  /* Experience */
         .stack-card:nth-of-type(4) { z-index: 10; animation-delay: .29s; margin-top: 20px; }  /* Education */
-        /* Per-folder color at 0.2 opacity (washed over the folder paper) */
-        .stack-card:nth-of-type(1) { --fc: rgba(244, 225, 184, 0.2); }  /* Overview  #F4E1B8 */
-        .stack-card:nth-of-type(2) { --fc: rgba(201, 169, 106, 0.2); }  /* Featured Work #C9A96A */
-        .stack-card:nth-of-type(3) { --fc: rgba(139, 94, 60, 0.2); }    /* Experience #8B5E3C */
-        .stack-card:nth-of-type(4) { --fc: rgba(74, 46, 27, 0.2); }     /* Education #4A2E1B */
+        /* Featured Work and Education use the alternate folder art */
+        .stack-card:nth-of-type(2)::before,
+        .stack-card:nth-of-type(4)::before {
+            background: url('assets/folders-top-other.png') center bottom / 125% 109% no-repeat;
+        }
         @keyframes deal-in {
             from { opacity: 0; transform: translateY(22px) scale(0.97); }
             to   { opacity: 1; transform: none; }
@@ -1525,16 +1521,16 @@
         .stack-card:nth-of-type(2).is-active { z-index: 35; }  /* Featured Work */
         .stack-card:nth-of-type(3).is-active { z-index: 25; }  /* Experience */
         .stack-card:nth-of-type(4).is-active { z-index: 15; }  /* Education */
-        /* Open folder swaps to the full folder image (keeps its per-folder color);
-           over-scale crops folders.png's transparent margins so no tan gap at corners. */
+        /* Open folder swaps to the full folder image; over-scale crops folders.png's
+           transparent margins so no tan gap at corners. */
         .stack-card.is-active::before {
             border-radius: 10px 10px 0 0;
-            background:
-                linear-gradient(var(--fc, transparent), var(--fc, transparent)),
-                url('assets/folders.png') center bottom / 113% 104% no-repeat;
-            background-color: #c19266;
+            background: url('assets/folders.png') center bottom / 125% 104% no-repeat;
         }
-        .stack-card:not(.is-active):hover { filter: brightness(1.05); }
+        .stack-card:nth-of-type(2).is-active::before,
+        .stack-card:nth-of-type(4).is-active::before {
+            background: url('assets/folders-other.png') center bottom / 125% 104% no-repeat;
+        }
 
         /* Folder title: left-aligned, anchored to the top tab band so it stays
            visible (on the folder tab) when the folder is expanded. */
