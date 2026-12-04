@@ -1401,7 +1401,7 @@
         .right-head p { margin: 6px 0 0; font-size: 13.5px; color: #c7ac82; }
         .split-right section { padding: 18px 0 2px; }
         .split-right .section-head { padding: 0 8px; margin-bottom: 4px; }
-        .split-right .section-head h2 { color: #f3e4bf; font-size: 1.2rem; display: flex; align-items: center; gap: 8px; }
+        .split-right .section-head h2 { color: #f3e4bf; font-size: 1.2rem; display: flex; align-items: center; gap: 3px; }
         .section-stamp { width: 30px; height: 30px; object-fit: contain; flex-shrink: 0; }
         .split-right .section-head .view-all { color: #c7ac82; }
         .split-right .shelf { padding: 10px 24px 8px; }
@@ -1481,7 +1481,7 @@
             /* 24px, not 10px: the folder art has its own ~24px soft/transparent edge,
                so a smaller CSS radius gets clipped inside that soft edge and never
                shows - this is the smallest radius that actually reads as rounded. */
-            border-radius: 24px;
+            border-radius: 0;
             overflow: visible;
             cursor: pointer;
             transition: height .5s cubic-bezier(.3, .9, .3, 1), margin-top .5s cubic-bezier(.3, .9, .3, 1);
@@ -1492,14 +1492,14 @@
         .stack-card:has(+ .stack-card.is-active) { margin-top: -34px; }
         /* Folder image lives on ::before so a per-folder color tint (filter) can be
            applied to the image only, leaving the title/content untinted.
-           bottom-anchored + over-scaled crops folders-top.png's transparent top/side
+           bottom-anchored + over-scaled crops folders's transparent top/side
            padding so the folder fills the full panel width. */
         .stack-card::before {
             content: "";
             position: absolute;
             inset: 0;
-            border-radius: 24px 24px 0 0;
-            background: url('assets/folders-top.png') center top / 125% 78.48px no-repeat
+            border-radius: 0;
+            background: url('assets/folders-top.png') center top / 115.7% 78.48px no-repeat
         }
         /* Layer so Overview is in front (bottom) cascading back to Education (top) */
         .stack-card:nth-of-type(1) { z-index: 40; animation-delay: .05s; }  /* Overview */
@@ -1509,7 +1509,7 @@
         /* Featured Work and Education use the alternate folder art */
         .stack-card:nth-of-type(2)::before,
         .stack-card:nth-of-type(4)::before {
-            background: url('assets/folders-top-other.png') center top / 125% 78.48px no-repeat
+            background: url('assets/folders-top-other.png') center top / 115.7% 78.48px no-repeat
         }
         @keyframes deal-in {
             from { opacity: 0; transform: translateY(22px) scale(0.97); }
@@ -1531,21 +1531,21 @@
            body (folders.png), which sits behind .stack-panel's content but in front
            of ::before - a real element avoids the multi-background seam gap. */
         .stack-card.is-active::before {
-            border-radius: 24px 24px 0 0;
+            border-radius: 0;
             background:
-                url('assets/folders-top.png') center top / 125% 78.48px no-repeat
+                url('assets/folders-top.png') center top / 115.7% 78.48px no-repeat
         }
         .stack-card:nth-of-type(2).is-active::before,
         .stack-card:nth-of-type(4).is-active::before {
             background:
-                url('assets/folders-top-other.png') center top / 125% 78.48px no-repeat
+                url('assets/folders-top-other.png') center top / 115.7% 78.48px no-repeat
         }
         .stack-body-bg {
             margin-top:20px;
             position: absolute;
             inset: 0;
             width: 100%;
-            border-radius: 24px 24px 0 0;
+            border-radius: 0;
             background: url('assets/folders.png') center bottom / 125% 104% no-repeat;
             opacity: 0;
             pointer-events: none;
