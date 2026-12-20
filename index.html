@@ -1510,6 +1510,74 @@
         .section-toggle .toggle-icon-inactive { display: block; }
         .section-toggle.is-active .toggle-icon-active { display: block; }
         .section-toggle.is-active .toggle-icon-inactive { display: none; }
+        .right-head-search {
+            display: flex;
+            position: relative;
+            margin-left: 4px;
+        }
+        .search-toggle-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: #f3e4bf;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: border-color .2s ease, color .2s ease, transform .2s ease;
+        }
+        .search-toggle-btn:hover,
+        .search-toggle-btn.is-active {
+            border-color: #e0b762;
+            color: #e0b762;
+        }
+        .search-toggle-icon {
+            width: 18px;
+            height: 18px;
+            object-fit: contain;
+            display: block;
+            transition: filter .2s ease;
+        }
+        .search-toggle-btn:hover .search-toggle-icon,
+        .search-toggle-btn.is-active .search-toggle-icon {
+            filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.9));
+        }
+        .search-float-bar {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 260px;
+            max-width: 70vw;
+            background: #241a12;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 10px;
+            padding: 8px;
+            box-shadow: 0 10px 24px rgba(0,0,0,0.35);
+            opacity: 0;
+            transform: translateY(-6px);
+            pointer-events: none;
+            transition: opacity .18s ease, transform .18s ease;
+            z-index: 4;
+        }
+        .right-head-search.is-open .search-float-bar {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        .search-float-bar input {
+            width: 100%;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 6px;
+            padding: 8px 10px;
+            color: #f3e4bf;
+            font-size: 13px;
+            outline: none;
+        }
+        .search-float-bar input::placeholder { color: rgba(243,228,191,0.5); }
+        .search-float-bar input:focus { border-color: #e0b762; }
         .right-head h2 { margin: 0; font-size: 1.5rem; color: #f3e4bf; }
         #right-head-section { color: #e0b762; font-weight: 600; }
         #right-head-section:not(:empty)::before { content: "· "; color: #c7ac82; font-weight: 400; }
@@ -2157,6 +2225,14 @@
                         <img src="assets/toogle_active.png" alt="Voluntary active" class="toggle-icon toggle-icon-active">
                         <img src="assets/toggle_inactive.png" alt="Voluntary inactive" class="toggle-icon toggle-icon-inactive">
                     </button>
+                    <div class="right-head-search" id="right-head-search">
+                        <button type="button" class="search-toggle-btn" id="search-toggle" title="Search" aria-label="Search">
+                            <img src="assets/magnifier.png" alt="Search" class="search-toggle-icon">
+                        </button>
+                        <div class="search-float-bar" id="search-float-bar">
+                            <input type="text" id="search-input" placeholder="Search..." autocomplete="off">
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -2340,6 +2416,45 @@
             if (e.target.closest('.shelf') || e.target.closest('#image-modal')) return;
             document.querySelectorAll('.shelf .book-open').forEach(c => c.classList.remove('book-open'));
         });
+
+        // Right panel: magnifier icon toggles a floating search bar that filters the
+        // work-cards of the currently visible section (library/projects/activities).
+        (function initPanelSearch() {
+            const wrap = document.getElementById('right-head-search');
+            const btn = document.getElementById('search-toggle');
+            const input = document.getElementById('search-input');
+            if (!wrap || !btn || !input) return;
+
+            function openSearch() {
+                wrap.classList.add('is-open');
+                btn.classList.add('is-active');
+                setTimeout(() => input.focus(), 50);
+            }
+            function closeSearch() {
+                wrap.classList.remove('is-open');
+                btn.classList.remove('is-active');
+            }
+
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                wrap.classList.contains('is-open') ? closeSearch() : openSearch();
+            });
+            document.addEventListener('click', (e) => {
+                if (!wrap.contains(e.target)) closeSearch();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeSearch();
+            });
+
+            function filterCards(query) {
+                const q = query.trim().toLowerCase();
+                document.querySelectorAll('.shelf .work-card').forEach(card => {
+                    const matches = !q || card.textContent.toLowerCase().includes(q);
+                    card.style.display = matches ? '' : 'none';
+                });
+            }
+            input.addEventListener('input', () => filterCards(input.value));
+        })();
 
         // Right panel: swap the sticky header title + toggles to the section currently in view
         (function initLibraryTitle() {
