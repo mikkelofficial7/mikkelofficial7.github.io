@@ -1214,10 +1214,12 @@
             pointer-events: none;
             margin-bottom: 8px;
         }
-        .shelf .work-card:not(.book-open):hover {
+        .shelf .work-card:not(.book-open):hover,
+        .shelf .work-card.search-match:not(.book-open) {
             transform: translateY(-15px);
         }
-        .shelf .work-card:not(.book-open):hover .book-spine {
+        .shelf .work-card:not(.book-open):hover .book-spine,
+        .shelf .work-card.search-match:not(.book-open) .book-spine {
             background-image: url('assets/book-selected.png');
         }
         .shelf .work-card.book-open {
@@ -2433,6 +2435,8 @@
             function closeSearch() {
                 wrap.classList.remove('is-open');
                 btn.classList.remove('is-active');
+                input.value = '';
+                filterCards('');
             }
 
             btn.addEventListener('click', (e) => {
@@ -2446,12 +2450,42 @@
                 if (e.key === 'Escape') closeSearch();
             });
 
+            // Remember each shelf's original card order so it can be restored once the
+            // search is cleared (reordering below mutates actual DOM order, not just CSS).
+            const shelfOriginalOrder = Array.from(document.querySelectorAll('.shelf')).map(shelf => ({
+                shelf,
+                cards: Array.from(shelf.querySelectorAll('.work-card')),
+            }));
+
             function filterCards(query) {
                 const q = query.trim().toLowerCase();
-                document.querySelectorAll('.shelf .work-card').forEach(card => {
-                    const matches = !q || card.textContent.toLowerCase().includes(q);
-                    card.style.display = matches ? '' : 'none';
+                let first = null;
+                shelfOriginalOrder.forEach(({ shelf, cards }) => {
+                    const bookend = shelf.querySelector('.shelf-bookend');
+                    if (!q) {
+                        cards.forEach(card => card.classList.remove('search-match'));
+                        cards.forEach(card => shelf.appendChild(card));
+                    } else {
+                        const matched = [];
+                        const rest = [];
+                        cards.forEach(card => {
+                            if (card.textContent.toLowerCase().includes(q)) {
+                                card.classList.add('search-match');
+                                matched.push(card);
+                                if (!first) first = card;
+                            } else {
+                                card.classList.remove('search-match');
+                                rest.push(card);
+                            }
+                        });
+                        matched.forEach(card => shelf.appendChild(card));
+                        rest.forEach(card => shelf.appendChild(card));
+                    }
+                    if (bookend) shelf.appendChild(bookend);
                 });
+                if (first) {
+                    first.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'start' });
+                }
             }
             input.addEventListener('input', () => filterCards(input.value));
         })();
