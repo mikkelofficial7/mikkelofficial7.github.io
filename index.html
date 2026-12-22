@@ -1227,12 +1227,23 @@
             transform: translateY(-18px);
             z-index: 5;
         }
-        /* The 3D hinge: rotates from spine (0deg) to front cover (-180deg) */
+        /* When a book opens, the books to its RIGHT slide over to "make room" first:
+           this gap opens quickly (0.5s) - well before the 1.5s cover flip reaches its
+           front-facing stage - so the shelf parts to give the opening book space, then
+           the spine turns to the book-front cover into that space. */
+        .shelf .work-card.book-open ~ .work-card {
+            transform: translateX(34px);
+            transition: transform 0.5s cubic-bezier(0.22, 0.75, 0.3, 1);
+        }
+        /* The 3D hinge: rotates from spine (0deg) to front cover (-180deg).
+           A smooth "cover-opening" easing (gentle decel, no snap) + will-change so the
+           flip stays GPU-composited and jank-free through the full 1.5s swing. */
         .book-3d {
             position: absolute;
             inset: 0;
             transform-style: preserve-3d;
-            transition: transform 1.5s cubic-bezier(.3, .9, .3, 1);
+            transition: transform 1.5s cubic-bezier(0.22, 0.75, 0.3, 1);
+            will-change: transform;
         }
         .shelf .work-card.book-open .book-3d { transform: rotateY(-180deg); }
         .book-face {
@@ -1243,14 +1254,24 @@
             backface-visibility: hidden;
             background-size: cover;
             background-position: center;
+            /* Lighting sweep synced to the flip: a face dims as it turns away from the
+               viewer and brightens as it faces front, so the cover reads as a real 3D
+               board catching light instead of a flat image spinning. Fully reversible -
+               it plays forward on open and backward on close. */
+            transition: filter 1.5s cubic-bezier(0.22, 0.75, 0.3, 1);
         }
         .book-spine { background-image: url('assets/book.png'); }
         .book-front {
             background-image: url('assets/book-front.png');
             transform: rotateY(180deg);
+            filter: brightness(0.68);
         }
+        /* Spine starts face-on (bright) and darkens as it swings away; front starts
+           turned-away (dim) and brightens as it arrives face-on. */
+        .shelf .work-card.book-open .book-spine { filter: brightness(0.68); }
+        .shelf .work-card.book-open .book-front { filter: brightness(1); }
         .shelf .work-card.book-open:hover .book-front {
-            filter: drop-shadow(0 0 14px rgba(250, 204, 21, 0.85));
+            filter: brightness(1) drop-shadow(0 0 14px rgba(250, 204, 21, 0.85));
         }
         /* Spine vertical title */
         .book-spine {
@@ -1375,8 +1396,10 @@
             color: rgb(27, 8, 12);
         }
         @media (prefers-reduced-motion: reduce) {
-            .shelf .work-card,
-            .book-3d,
+            /* The book-spine -> book-front flip (card width/position + the 3D rotation)
+               is an intentional, central interaction, so it keeps animating even when the
+               OS requests reduced motion - otherwise it snaps straight from spine to open
+               cover with no visible flip. Only the decorative inner-page reveal is muted. */
             .book-front-inner { transition: none; }
             .book-page-right .flip-auto { animation: none; }
         }
