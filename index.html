@@ -1203,7 +1203,7 @@
             border: none;
             cursor: pointer;
             background: none;
-            transition: width .6s cubic-bezier(.3, .9, .3, 1), transform .6s cubic-bezier(.3, .9, .3, 1);
+            transition: width 1.5s cubic-bezier(.3, .9, .3, 1), transform 1.5s cubic-bezier(.3, .9, .3, 1);
         }
         .shelf-bookend {
             flex: 0 0 auto;
@@ -1232,7 +1232,7 @@
             position: absolute;
             inset: 0;
             transform-style: preserve-3d;
-            transition: transform .6s cubic-bezier(.3, .9, .3, 1);
+            transition: transform 1.5s cubic-bezier(.3, .9, .3, 1);
         }
         .shelf .work-card.book-open .book-3d { transform: rotateY(-180deg); }
         .book-face {
@@ -2393,21 +2393,27 @@
 
         // Bookshelf: click a spine to flip the book open to its front cover; click again
         // (or another book) to flip back. Clicking the cover image / link keeps its behavior.
+        let bookScrollTimer = null;
         document.querySelectorAll('.shelf').forEach(shelf => {
             shelf.addEventListener('click', (e) => {
                 const card = e.target.closest('.work-card');
                 if (!card || !shelf.contains(card)) return;
                 if (e.target.closest('.work-thumb, .work-link, .read-more-btn')) return;
                 const isOpen = card.classList.contains('book-open');
+                // Cancel any pending scroll from a previous click so rapid back-and-forth
+                // clicks never scroll to a book that's already closed again (that stale
+                // scroll mid-transition is what reads as a "snap").
+                clearTimeout(bookScrollTimer);
                 shelf.querySelectorAll('.book-open').forEach(c => c.classList.remove('book-open'));
                 if (!isOpen) {
                     card.classList.add('book-open');
                     // Center the opened book on screen (horizontally in the shelf,
-                    // vertically in the panel). Wait for the flip/expand to settle so it
-                    // centers the book's final size.
-                    setTimeout(() => {
+                    // vertically in the panel). Wait for the flip/expand (1.5s) to fully
+                    // settle before scrolling, so the smooth-scroll isn't fighting a layout
+                    // that's still resizing underneath it.
+                    bookScrollTimer = setTimeout(() => {
                         card.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
-                    }, 380);
+                    }, 450);
                 }
             });
         });
