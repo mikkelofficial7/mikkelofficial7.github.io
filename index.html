@@ -245,6 +245,7 @@
         }
         .hero-ctas {
             display: flex;
+            flex-wrap: wrap;
             gap: 14px;
             margin-bottom: 20px;
         }
@@ -293,6 +294,11 @@
         }
         .btn-sparkle:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 16px 30px -8px color-mix(in srgb, var(--accent) 80%, transparent); }
         html[data-theme="dark"] .btn-sparkle { color: #fff; }
+        .btn-brown {
+            background-image: linear-gradient(110deg, #2e1808, #4a2810, #8b5a2b, #4a2810, #2e1808);
+            box-shadow: 0 10px 24px -8px rgba(46,24,8,0.65), 0 0 0 1px rgba(255,255,255,0.08) inset;
+        }
+        .btn-brown:hover { box-shadow: 0 16px 30px -8px rgba(46,24,8,0.8); }
         .btn-sparkle i { filter: drop-shadow(0 0 4px rgba(255,255,255,0.8)); }
         .btn-sparkle::before {
             content: "";
@@ -2050,6 +2056,7 @@
                     <p class="lead">I'm a Senior Software Engineer with 7+ years of experience building high-quality mobile apps using Kotlin, Java, Android, Flutter and other cross-platform technologies.</p>
                     <div class="hero-ctas">
                         <a class="btn btn-sparkle" href="https://findyourmovi.vercel.app/" target="_blank" rel="noopener noreferrer" title="Find movie?" aria-label="Find movie?"><i class="fa-solid fa-clapperboard"></i> Find movie?</a>
+                        <a class="btn btn-sparkle btn-brown" href="https://juru-parkir-game.netlify.app/" target="_blank" rel="noopener noreferrer" title="Play a Game" aria-label="Play a Game"><i class="fa-solid fa-gamepad"></i> Play a Game</a>
                     </div>
                     <div class="hero-note"><i class="fa-regular fa-calendar"></i> 7+ years building mobile & web products</div>
                     <div class="hero-tags">
